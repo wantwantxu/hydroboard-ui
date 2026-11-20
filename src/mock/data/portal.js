@@ -107,6 +107,7 @@ export const DEMO_LAYER_TREE = [
     children: [
       { label: '实时雨情', value: 1001, meta: {} },
       { label: '实时水情', value: 1002, meta: {} },
+      { label: '视频监控', value: 8001, meta: {} },
       { label: '雨量等值面', value: 1006, meta: {} },
       { label: '气象雷达', value: 1005, meta: {} }
     ]
@@ -163,7 +164,11 @@ export const DEMO_DICTS = {
   modelForecast: dictItem(
     'modelForecast',
     '预报模式',
-    '{"lntelligentGrid":false,"Meteorological":false,"hefeng":false}'
+    JSON.stringify({
+      grid5km: true,
+      caiyun: true,
+      Meteorological: true
+    })
   ),
   imageBounds: dictItem(
     'imageBounds',

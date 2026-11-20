@@ -55,7 +55,7 @@ export default {
       this.sizeChange(!this.isMin)
     },
     set(val) {
-      let alone = [1001, 1002, 1007, 2002, 3001, 3003, 3004, 3005, 3022, 3023, 3024, 4001, 5001, 6001,3006]
+      let alone = [1001, 1002, 1007, 2002, 3001, 3003, 3004, 3005, 3022, 3023, 3024, 4001, 5001, 6001, 3006, 8001]
       let name = ''
       if (alone.includes(val)) {
         name = 'd_' + val

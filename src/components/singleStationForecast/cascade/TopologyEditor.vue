@@ -33,11 +33,11 @@
           <defs>
             <marker :id="'arrow-' + _uid" viewBox="0 0 10 10" refX="9" refY="5"
                     markerWidth="8" markerHeight="8" orient="auto">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#34DCFF"/>
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#0284c7"/>
             </marker>
             <marker :id="'arrow-active-' + _uid" viewBox="0 0 10 10" refX="9" refY="5"
                     markerWidth="8" markerHeight="8" orient="auto">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#FFB020"/>
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b"/>
             </marker>
           </defs>
 
@@ -654,9 +654,13 @@ export default {
   align-items: center;
   gap: 8px;
   margin-bottom: 10px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
   .hint {
     margin-left: 8px;
-    color: #7fb4d3;
+    color: #64748b;
     font-size: 12px;
   }
 }
@@ -669,12 +673,12 @@ export default {
 .canvas-wrap {
   flex: 1;
   min-width: 0;
-  border: 1px solid rgba(52, 220, 255, 0.25);
-  border-radius: 4px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   background:
-    linear-gradient(rgba(14, 193, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(14, 193, 255, 0.05) 1px, transparent 1px),
-    rgba(4, 24, 42, 0.9);
+    linear-gradient(rgba(14, 165, 233, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(14, 165, 233, 0.08) 1px, transparent 1px),
+    #f8fafc;
   background-size: 24px 24px, 24px 24px, auto;
   overflow: auto;
   cursor: crosshair;
@@ -683,19 +687,19 @@ export default {
   display: block;
 }
 .node circle {
-  fill: rgba(14, 80, 120, 0.95);
-  stroke: #34DCFF;
+  fill: #0284c7;
+  stroke: #38bdf8;
   stroke-width: 2;
   cursor: grab;
 }
 .node.root circle {
-  fill: rgba(255, 102, 68, 0.35);
-  stroke: #FF6644;
+  fill: #ea580c;
+  stroke: #fb923c;
 }
 .node.active circle {
-  stroke: #FFB020;
-  stroke-width: 3;
-  filter: drop-shadow(0 0 6px rgba(255, 176, 32, 0.6));
+  stroke: #f59e0b;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 4px 10px rgba(2, 132, 199, 0.35));
 }
 .node-code {
   fill: #fff;
@@ -703,7 +707,7 @@ export default {
   pointer-events: none;
 }
 .node-name {
-  fill: #9ed7ef;
+  fill: #334155;
   font-size: 11px;
   pointer-events: none;
 }
@@ -718,31 +722,33 @@ export default {
   pointer-events: none;
 }
 .edge-label {
-  fill: #8ecae6;
+  fill: #0369a1;
   font-size: 11px;
   pointer-events: none;
 }
 .side-panel {
   width: 280px;
   flex-shrink: 0;
-  border: 1px solid rgba(52, 220, 255, 0.25);
-  border-radius: 4px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
   padding: 12px;
-  background: rgba(8, 30, 50, 0.85);
+  background: #ffffff;
   overflow: auto;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   h4 {
     margin: 0 0 12px;
-    color: #34DCFF;
+    color: #0f172a;
     font-size: 15px;
+    font-weight: 700;
   }
   .tips {
     font-size: 12px;
     line-height: 1.7;
-    color: #9bb8c9;
+    color: #64748b;
   }
   .stats {
     margin-top: 12px;
-    color: #34DCFF;
+    color: #0284c7;
     font-size: 12px;
   }
 }

@@ -105,20 +105,21 @@ export function mockGeocoder() {
 
 export function listFcstObjects() {
   return [
-    { id: 'DEMO006', name: '青云站', type: '河道', area: 1260 },
-    { id: 'DEMO009', name: '云梦水库', type: '水库', area: 860 },
-    { id: 'DEMO012', name: '锦江口', type: '河道', area: 2140 },
-    { id: 'DEMO015', name: '蓝溪桥', type: '河道', area: 480 }
+    { id: 'DEMO006', name: '青云站', type: '河道', area: 1260, river: '青云河' },
+    { id: 'DEMO009', name: '云梦水库', type: '水库', area: 860, river: '蓝溪' },
+    { id: 'DEMO012', name: '锦江口', type: '河道', area: 2140, river: '锦江' },
+    { id: 'DEMO015', name: '蓝溪桥', type: '河道', area: 480, river: '蓝溪' }
   ]
 }
 
 
 export function listFcstModels() {
   return [
-    { id: 1, name: '新安江' },
-    { id: 2, name: 'API' },
-    { id: 3, name: '上下游预报' },
-    { id: 6, name: '马斯京根' }
+    { id: 1, name: '新安江模型 (XAJ-3)' },
+    { id: 2, name: 'API 经验降雨径流模型' },
+    { id: 3, name: '上下游相关预报模型' },
+    { id: 6, name: '马斯京根河道演进模型' },
+    { id: 5, name: '一维水动力模型' }
   ]
 }
 
@@ -126,9 +127,17 @@ export function listFcstModels() {
 export function listFcstPlans(params = {}) {
   const objectsId = params.objectsId || 'DEMO006'
   const modelId = params.modelId || 1
+  const modelLabel = ({
+    1: '新安江',
+    2: 'API',
+    3: '上下游',
+    5: '一维水动力',
+    6: '马斯京根',
+    cascade: '梯级'
+  })[modelId] || '模型'
   return [
-    { id: `${objectsId}-P1`, name: '默认方案', objectsId, modelId },
-    { id: `${objectsId}-P2`, name: '汛期方案', objectsId, modelId }
+    { id: `${objectsId}-P1`, name: `${modelLabel}-默认方案`, objectsId, modelId },
+    { id: `${objectsId}-P2`, name: `${modelLabel}-汛期高水方案`, objectsId, modelId }
   ]
 }
 

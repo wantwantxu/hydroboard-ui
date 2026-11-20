@@ -5,15 +5,16 @@
       <div class="rc-title" @click="toggle('box2')">模式预报 <i class="el-icon-d-arrow-left"></i></div>
       <div class="rc-bd">
         <el-radio-group v-model="options.model" @change="modelChange">
-          <el-radio :label="1" v-if="JSON.parse(dict.modelForecast[0].value).lntelligentGrid">智能网格</el-radio>
-          <el-radio :label="2" v-if="JSON.parse(dict.modelForecast[0].value).Meteorological">中央气象台</el-radio>
-          <el-radio :label="3" v-if="JSON.parse(dict.modelForecast[0].value).hefeng">和风天气</el-radio>
+          <el-radio :label="1" v-if="flags.grid5km">5KM网格</el-radio>
+          <el-radio :label="3" v-if="flags.caiyun">彩云天气</el-radio>
+          <el-radio :label="2" v-if="flags.Meteorological">中央气象台</el-radio>
         </el-radio-group>
+        <div v-if="sourceTip" class="rc-source">数据来源：{{ sourceTip }}</div>
       </div>
       <div class="rc-mt">预报类型</div>
       <div class="rc-bd">
         <el-radio-group v-model="options.forecastType" @change="change">
-          <el-radio v-if="options.model===1" :label="1">逐时降雨</el-radio>
+          <el-radio v-if="options.model===1 || options.model===3" :label="1">逐时降雨</el-radio>
           <el-radio :label="2">逐日降雨</el-radio>
           <el-radio v-if="options.model===1" :label="3">过程累计(时)</el-radio>
           <el-radio v-if="options.model===1" :label="4">过程累计(日)</el-radio>
@@ -28,6 +29,12 @@
   </div>
 </template>
 <script type="text/ecmascript-6">
+const SOURCE_LABEL = {
+  1: '5KM网格预报',
+  2: '中央气象台',
+  3: '彩云天气'
+}
+
 export default {
 
   data() {
@@ -47,10 +54,24 @@ export default {
 
         level: true,
 
-        grid: false
+        grid: false,
+
+        source: '5KM网格预报'
+      },
+
+      flags: {
+        grid5km: false,
+        caiyun: false,
+        Meteorological: false
       },
 
       dict: {}
+    }
+  },
+
+  computed: {
+    sourceTip() {
+      return SOURCE_LABEL[this.options.model] || ''
     }
   },
 
@@ -65,24 +86,36 @@ export default {
 
   methods: {
 
+    parseFlags() {
+      try {
+        const raw = (this.dict.modelForecast && this.dict.modelForecast[0] && this.dict.modelForecast[0].value) || '{}'
+        const cfg = JSON.parse(raw)
+        return {
+          grid5km: !!(cfg.grid5km || cfg.lntelligentGrid),
+          caiyun: !!(cfg.caiyun || cfg.hefeng),
+          Meteorological: !!cfg.Meteorological
+        }
+      } catch (e) {
+        return { grid5km: true, caiyun: true, Meteorological: true }
+      }
+    },
+
     init() {
 
-      let lntelligentGrid = JSON.parse(this.dict.modelForecast[0].value).lntelligentGrid
+      this.flags = this.parseFlags()
 
-      let Meteorological = JSON.parse(this.dict.modelForecast[0].value).Meteorological
-
-      let hefeng = JSON.parse(this.dict.modelForecast[0].value).hefeng
-
-      if (lntelligentGrid && Meteorological) {
+      if (this.flags.grid5km) {
 
         this.options.model = 1
-      } else if (lntelligentGrid == false && Meteorological) {
+      } else if (this.flags.Meteorological) {
 
         this.options.model = 2
-      } else if (lntelligentGrid == false && Meteorological == false && hefeng) {
+      } else if (this.flags.caiyun) {
 
         this.options.model = 3
       }
+
+      this.options.source = SOURCE_LABEL[this.options.model] || ''
     },
 
     toggle(key) {
@@ -107,10 +140,14 @@ export default {
         window.mpPlugin.meteorology().clearLayer()
       }
 
+      this.options.source = SOURCE_LABEL[v] || ''
+
       this.change()
     },
 
     change() {
+
+      this.options.source = SOURCE_LABEL[this.options.model] || ''
 
       this.$emit('change', this.options)
     }
@@ -139,7 +176,7 @@ export default {
       }
 
       &.hide {
-        .rc-bd, .rc-mt {
+        .rc-bd, .rc-mt, .rc-source {
           display: none;
         }
       }
@@ -177,6 +214,12 @@ export default {
       background: rgba(0, 255, 246, .1);
       border-top: 1px solid rgba(0, 255, 246, .2);
       border-bottom: 1px solid rgba(0, 255, 246, .2);
+    }
+
+    .rc-source {
+      margin-top: 8px;
+      font-size: 12px;
+      color: rgba(0, 255, 246, 0.85);
     }
   }
 </style>

@@ -223,7 +223,8 @@ export default {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 0 10px 0 20px;
+  margin-top: 12px;
+  padding: 0 10px 8px 20px;
   width: 340px;
 
   &::-webkit-scrollbar {

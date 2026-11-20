@@ -1,14 +1,18 @@
 <template>
   <el-dialog
     title="参数率定"
-    width="1000px"
-    :visible.sync="options.visible"
-    :modal="true"
-    append-to-body
+    :width="embedded ? '100%' : '1000px'"
+    :visible="embedded ? true : options.visible"
+    :modal="!embedded"
+    :append-to-body="!embedded"
+    :show-close="!embedded"
+    :close-on-click-modal="!embedded"
     modal-class="home-dialog-mask"
-    custom-class="home-dialog"
+    :custom-class="embedded ? 'home-dialog calib-embedded-dialog' : 'home-dialog'"
     @close="handleClose"
-    class="param-dialog">
+    class="param-dialog"
+    :class="{ 'is-embedded': embedded }"
+  >
 
     <div class="dialog-content">
 
@@ -75,6 +79,7 @@ import Api from "@/api";
 
 export default {
   props: {
+    embedded: { type: Boolean, default: false },
     options: { type: Object, default: () => ({}) }
   },
   data() {
