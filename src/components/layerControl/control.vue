@@ -5,10 +5,21 @@
       {{data.label}}
     </div>
     <ul class="ci-list">
-      <li v-for="item in data.children" :key="item.value" :class="{checked:item.checked}"
-          @click="toCheck(item.value,item.checked)">
-        <span/>
-        {{item.label}}
+      <li
+        v-for="item in data.children"
+        :key="item.value"
+        :class="{checked:item.checked}"
+        @click="toCheck(item.value,item.checked)"
+      >
+        <span class="check"/>
+        <el-tooltip
+          effect="dark"
+          placement="top"
+          :content="item.label"
+          :open-delay="300"
+        >
+          <em class="label">{{ item.label }}</em>
+        </el-tooltip>
       </li>
     </ul>
   </div>
@@ -31,7 +42,6 @@
     },
     methods: {
       toCheck(val, checked) {
-
         this.$emit('change', val, !!checked)
       }
     }
@@ -91,42 +101,52 @@
     }
 
     .ci-list {
-      display: flex;
-      flex-wrap: wrap;
-      flex-direction: row;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 6px;
+      row-gap: 4px;
       padding-left: 18px;
+      padding-right: 4px;
 
       li {
-
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
         color: #00fff6;
-        font-size: 15px;
-        line-height: 25px;
-        padding-left: 20px;
-        padding-top: 5px;
+        font-size: 14px;
+        line-height: 24px;
+        padding: 4px 0 4px 0;
         position: relative;
         box-sizing: border-box;
         cursor: pointer;
-        white-space: nowrap;
-        overflow: hidden;
-        margin: 0px 7px;
+        margin: 0;
 
-        span {
-          position: absolute;
+        .check {
+          flex: 0 0 14px;
           width: 14px;
           height: 14px;
-          left: 0;
-          top: 10px;
           background: rgba(0, 255, 246, .06);
           border: 1px solid rgba(0, 255, 246, .15);
           box-sizing: border-box;
           border-radius: 2px;
+          position: relative;
+        }
+
+        .label {
+          flex: 1 1 auto;
+          min-width: 0;
+          font-style: normal;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
         &.checked {
           color: #fff700;
-          span{
-            border-color: rgba(255,255,0,.4);
-            &:after{
+          .check {
+            border-color: rgba(255, 255, 0, .4);
+            &:after {
               box-sizing: content-box;
               content: '';
               border: 1px solid #fff700;
@@ -138,7 +158,6 @@
               top: 1px;
               transform: rotate(45deg) scaleY(1);
               width: 3px;
-              transition: transform .15s ease-in .05s;
               transform-origin: center;
             }
           }

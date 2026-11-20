@@ -162,6 +162,9 @@ export default {
           !isJoin && window.mpPlugin.waterPoint().clearLayer()
           this.$refs.legend.set(val, isJoin)
           break
+        case 8001:
+          console.log('视频监控' + (isJoin ? '显示' : '去除'))
+          break
         case 1003:
         case 1004:
               break

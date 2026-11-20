@@ -161,7 +161,7 @@ export default {
 .planDialogMask {
   position: fixed;
   inset: 0;
-  background: rgba(0, 10, 20, 0.72);
+  background: rgba(15, 23, 42, 0.45);
   z-index: 1999;
 }
 
@@ -172,11 +172,14 @@ export default {
   transform: translate(-50%, -50%);
   width: 600px;
   height: 500px;
-  padding: 15px;
-  color: #fff;
+  padding: 16px 18px;
+  color: #334155;
   z-index: 1000;
-  background: #01101e !important;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+  font-family: Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 
   .hd {
     > h3 {
@@ -184,23 +187,25 @@ export default {
 
       .name {
         float: left;
-        font-size: 20px;
-        font-family: YouSheBiaoTiHei-Regular, YouSheBiaoTiHei, sans-serif;
-        font-weight: 400;
-        font-size: 20px;
+        font-size: 16px;
+        font-family: Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        font-weight: 700;
+        color: #0f172a;
       }
 
       .close {
         float: right;
         cursor: pointer;
+        color: #64748b;
       }
-
     }
   }
 }
 
 .search-header {
-  width: 100%; display: flex; justify-content: space-between;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
   padding-bottom: 10px;
 }
 
@@ -212,14 +217,16 @@ export default {
 .primaryPlainBtn {
   display: inline-flex;
   align-items: center;
-  padding: 0 10px;
+  padding: 0 12px;
   height: 32px;
   line-height: 32px;
-  color: #00fff6;
-  background: rgba(0, 255, 246, 0.14);
-  border: 1px solid rgba(0, 255, 246, 0.55);
-  border-radius: 4px;
+  color: #fff;
+  background: #0284c7;
+  border: 0;
+  border-radius: 8px;
   cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
 }
 
 .primaryPlainBtn i {
@@ -227,22 +234,33 @@ export default {
 }
 
 .primaryPlainBtn:hover {
-  background: rgba(0, 255, 246, 0.24);
-  border-color: #00fff6;
-  color: #ccff00;
+  background: #0369a1;
+  color: #fff;
 }
 
-.planModelIndex ::v-deep .el-button--primary,
+.planModelIndex ::v-deep .el-button--primary {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #fff;
+}
+
 .planModelIndex ::v-deep .el-button--danger {
-  background: rgba(0, 255, 246, 0.14);
-  border-color: rgba(0, 255, 246, 0.55);
-  color: #00fff6;
+  background: #e11d48;
+  border-color: #e11d48;
+  color: #fff;
 }
 
-.planModelIndex ::v-deep .el-button--primary:hover,
-.planModelIndex ::v-deep .el-button--danger:hover {
-  background: rgba(0, 255, 246, 0.24);
-  border-color: #00fff6;
-  color: #ccff00;
+.planModelIndex ::v-deep .el-input__inner {
+  background: #fff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.planModelIndex ::v-deep .el-table,
+.planModelIndex ::v-deep .el-table th,
+.planModelIndex ::v-deep .el-table tr,
+.planModelIndex ::v-deep .el-table td {
+  background: transparent !important;
+  color: #334155 !important;
 }
 </style>

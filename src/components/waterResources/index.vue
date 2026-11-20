@@ -111,7 +111,7 @@ export default {
     line-height: 40px;
     text-align: center;
     color: #00FFF6;
-    background: url(../../assets
+    background: url('../../assets/images/ybfajs1.png') 0 0 no-repeat;
     background-size: 100% 100%;
     cursor: pointer;
     span{
@@ -127,7 +127,7 @@ export default {
   }
   .ybfajs:hover{
     color: #CCFF00;
-    background: url(../../assets
+    background: url('../../assets/images/ybfajs2.png') 0 0 no-repeat;
     background-size: 100% 100%;
     span:last-child{
       background: url(../../assets/images/js2.png)  0 0 no-repeat;
