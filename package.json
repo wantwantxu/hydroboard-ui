@@ -1,6 +1,6 @@
 {
   "name": "hydroboard-ui",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "description": "水情一张图前端演示版（Vue2 + Leaflet + ECharts，内置 Mock 数据，可独立运行）",
   "author": "wantwantxu",
   "private": false,
