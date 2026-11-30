@@ -9,18 +9,41 @@
       <h1 ref="logoRef"></h1>
     </div>
 
-    <nav class="header-nav" aria-label="主导航">
+    <div class="header-nav-wrap">
       <button
-        v-for="item in menu"
-        :key="item.path"
+        v-show="canScrollLeft"
         type="button"
-        class="nav-item"
-        :class="{ active: isActive(item.path) }"
-        @click="menuClick(item.path)"
+        class="nav-scroll-btn is-left"
+        aria-label="向左滑动菜单"
+        @click="scrollNav(-1)"
       >
-        {{ item.name }}
+        <i class="el-icon-arrow-left"></i>
       </button>
-    </nav>
+
+      <nav ref="navRef" class="header-nav" aria-label="主导航" @scroll="updateScrollState">
+        <button
+          v-for="item in menu"
+          :key="item.path"
+          type="button"
+          class="nav-item"
+          :class="{ active: isActive(item.path) }"
+          @click="menuClick(item.path)"
+        >
+          <i :class="navIcon(item)"></i>
+          <span>{{ item.name }}</span>
+        </button>
+      </nav>
+
+      <button
+        v-show="canScrollRight"
+        type="button"
+        class="nav-scroll-btn is-right"
+        aria-label="向右滑动菜单"
+        @click="scrollNav(1)"
+      >
+        <i class="el-icon-arrow-right"></i>
+      </button>
+    </div>
 
     <div class="header-tools">
       <div class="header-time">
@@ -56,16 +79,21 @@ export default {
       timer: null,
       week: ['日', '一', '二', '三', '四', '五', '六'],
       menu: [],
+      canScrollLeft: false,
+      canScrollRight: false,
     }
   },
   mounted() {
     this.$nextTick(() => {
       this.refreshMenus()
       this.init()
+      this.updateScrollState()
     })
+    window.addEventListener('resize', this.updateScrollState)
   },
   destroyed() {
     clearTimeout(this.timer)
+    window.removeEventListener('resize', this.updateScrollState)
   },
   methods: {
     refreshMenus() {
@@ -84,7 +112,33 @@ export default {
             path: m.path,
             meta: m.meta || {}
           }))
+        this.$nextTick(() => this.updateScrollState())
       }
+    },
+    navIcon(item) {
+      const map = {
+        '/index': 'el-icon-s-home',
+        '/rain': 'el-icon-heavy-rain',
+        '/water': 'el-icon-s-data',
+        '/flood': 'el-icon-warning-outline',
+        '/forecast': 'el-icon-s-flag',
+        '/analysis': 'el-icon-data-analysis',
+        '/single': 'el-icon-data-line',
+        '/radar': 'el-icon-map-location',
+      }
+      return (item.meta && item.meta.icon) || map[item.path] || 'el-icon-menu'
+    },
+    updateScrollState() {
+      const nav = this.$refs.navRef
+      if (!nav) return
+      this.canScrollLeft = nav.scrollLeft > 2
+      this.canScrollRight = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2
+    },
+    scrollNav(direction) {
+      const nav = this.$refs.navRef
+      if (!nav) return
+      const step = Math.max(240, nav.clientWidth * 0.7)
+      nav.scrollBy({ left: direction * step, behavior: 'smooth' })
     },
     init() {
       this.pathCheck(this.$route)
@@ -245,56 +299,113 @@ export default {
   box-shadow: 0 0 10px rgba(0, 255, 246, 0.75);
 }
 
-.header-nav {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+.header-nav-wrap {
+  position: relative;
   z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 0.375rem;
-  max-width: min(52rem, calc(100% - 480px));
+}
+
+.header-nav {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
   margin: 0;
-  padding: 0;
+  padding: 3px;
   overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
   scrollbar-width: none;
+  -ms-overflow-style: none;
 
   &::-webkit-scrollbar {
     display: none;
   }
+
+  .nav-item:first-child { margin-left: auto; }
+  .nav-item:last-child { margin-right: auto; }
+}
+
+.nav-scroll-btn {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 1.875rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 255, 246, 0.35);
+  border-radius: 6px;
+  background: rgba(0, 20, 34, 0.85);
+  color: #00fff6;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    background: rgba(0, 255, 246, 0.18);
+    border-color: rgba(0, 255, 246, 0.75);
+    box-shadow: 0 0 10px rgba(0, 255, 246, 0.3);
+  }
+  i { font-weight: 700; }
 }
 
 .nav-item {
   appearance: none;
   flex: 0 0 auto;
-  border: 1px solid rgba(0, 255, 246, 0.22);
-  background: rgba(0, 8, 18, 0.45);
-  color: rgba(210, 255, 252, 0.92);
-  font-size: 0.9375rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(210, 255, 252, 0.78);
+  font-size: 1.0625rem;
   line-height: 1;
-  height: 2.25rem;
-  padding: 0 0.875rem;
-  border-radius: 4px;
+  height: 2.5rem;
+  padding: 0 0.9rem;
+  border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+
+  i {
+    font-size: 1.0625rem;
+    opacity: 0.85;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
 
   &:hover {
     color: #fff;
-    background: rgba(0, 255, 246, 0.14);
-    border-color: rgba(0, 255, 246, 0.45);
+    background: rgba(0, 255, 246, 0.1);
+    border-color: rgba(0, 255, 246, 0.28);
+    i { opacity: 1; transform: scale(1.08); }
   }
 
   &.active {
     color: #fff;
     font-weight: 700;
-    background: rgba(0, 255, 246, 0.28);
-    border-color: rgba(0, 255, 246, 0.85);
-    box-shadow:
-      inset 0 -2px 0 #00fff6,
-      0 0 10px rgba(0, 255, 246, 0.25);
+    border-color: rgba(0, 255, 246, 0.55);
+    background: linear-gradient(180deg, rgba(0, 255, 246, 0.24), rgba(0, 255, 246, 0.05));
+    box-shadow: 0 0 14px rgba(0, 255, 246, 0.22);
+
+    i { opacity: 1; color: #7dfff8; }
+    &::after {
+      content: '';
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: #00fff6;
+      box-shadow: 0 0 8px #00fff6;
+    }
   }
 }
 
