@@ -17,7 +17,8 @@ export const DEMO_MENUS = [
   { name: '水情服务', path: '/water', meta: {} },
   { name: '预警预报', path: '/radar', meta: {} },
   { name: '单站预报', path: '/single', meta: {} },
-  { name: '综合服务', path: '/forecast', meta: {} }
+  { name: '综合服务', path: '/forecast', meta: {} },
+  { name: '统计分析', path: '/analysis', meta: {} }
 ]
 
 export const DEMO_PORTAL_CONFIG = {

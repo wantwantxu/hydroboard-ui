@@ -34,6 +34,23 @@ export default {
   getTopRainStations: (data) => http(API_HOST + '/stats/rainfall/getTopRainStations', 'get', data),
 
   listAreaRainfall: (data) => http(API_HOST + '/stats/rainfall/listAreaRainfall', 'get', data),
+
+  // 统计分析：分组统计 / 极值统计 / 分小时统计
+  listHydroStatReport: (data) => http(API_HOST + '/stats/hydro/report', 'get', data),
+  listHydroStatExtreme: (data) => http(API_HOST + '/stats/hydro/extreme', 'get', data),
+  listHydroStatHourly: (data) => http(API_HOST + '/stats/hydro/hourly', 'get', data),
+  listHydroRealtime: (data) => http(API_HOST + '/stats/hydro/realtime', 'get', data),
+  listHydroStationStat: (data) => http(API_HOST + '/stats/hydro/station', 'get', data),
+  listHydroMultiReport: (data) => http(API_HOST + '/stats/hydro/multi', 'get', data),
+  // 统计报表：最新水情 / 超汛限校核 / 蓄水量 / 时段列表 / 均值 / 洪量
+  listHydroLatest: (data) => http(API_HOST + '/stats/hydro/latest', 'get', data),
+  listHydroFsltdCheck: (data) => http(API_HOST + '/stats/hydro/fsltd', 'get', data),
+  listHydroStorage: (data) => http(API_HOST + '/stats/hydro/storage', 'get', data),
+  listHydroPeriodRows: (data) => http(API_HOST + '/stats/hydro/period', 'get', data),
+  listHydroAverage: (data) => http(API_HOST + '/stats/hydro/average', 'get', data),
+  listHydroFloodVolume: (data) => http(API_HOST + '/stats/hydro/flood', 'get', data),
+  // 分析图表：任意时段水位流量对比 / 降雨历史对比
+  listHydroCompare: (data) => http(API_HOST + '/stats/hydro/compare', 'get', data),
   getBeyondRainList: (data) => http(API_URL + '/stPptnR/listTopBeyondStation', 'get', data),
 
   countBeyondRain: (data) => http(API_URL + '/stPptnR/countExceedingThreshold', 'get', data),

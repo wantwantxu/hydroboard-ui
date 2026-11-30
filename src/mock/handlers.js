@@ -13,6 +13,21 @@ import {
   listExceedRsvr
 } from './data/stations'
 import {
+  listHydroStatReport,
+  listHydroStatExtreme,
+  listHydroStatHourly,
+  listHydroRealtime,
+  listHydroStationStat,
+  listHydroMultiReport,
+  listHydroLatest,
+  listHydroFsltdCheck,
+  listHydroStorage,
+  listHydroPeriodRows,
+  listHydroAverage,
+  listHydroFloodVolume,
+  listHydroCompare
+} from './data/hydroStat'
+import {
   listDangerAreaForecast,
   listXyRainSeries,
   listXyRainMinuteSeries,
@@ -99,6 +114,19 @@ export function resolveMockResponse(config) {
     }
     return ok(areaMap[dim] || areaMap.addvcd)
   }
+  if (match(url, '/stats/hydro/report')) return ok(listHydroStatReport(params))
+  if (match(url, '/stats/hydro/extreme')) return ok(listHydroStatExtreme(params))
+  if (match(url, '/stats/hydro/hourly')) return ok(listHydroStatHourly(params))
+  if (match(url, '/stats/hydro/realtime')) return ok(listHydroRealtime(params))
+  if (match(url, '/stats/hydro/station')) return ok(listHydroStationStat(params))
+  if (match(url, '/stats/hydro/multi')) return ok(listHydroMultiReport(params))
+  if (match(url, '/stats/hydro/latest')) return ok(listHydroLatest(params))
+  if (match(url, '/stats/hydro/fsltd')) return ok(listHydroFsltdCheck(params))
+  if (match(url, '/stats/hydro/storage')) return ok(listHydroStorage(params))
+  if (match(url, '/stats/hydro/period')) return ok(listHydroPeriodRows(params))
+  if (match(url, '/stats/hydro/average')) return ok(listHydroAverage(params))
+  if (match(url, '/stats/hydro/flood')) return ok(listHydroFloodVolume(params))
+  if (match(url, '/stats/hydro/compare')) return ok(listHydroCompare(params))
   if (match(url, '/stPptnR/listTopBeyondStation')) return ok(listBeyondRain())
   if (match(url, '/stPptnR/countExceedingThreshold')) return ok(listBeyondRain().length)
   if (match(url, '/stPptnR/listRainRecords')) return ok(listHistorySeries(2, 1).map((p) => ({ ...p, stcd: params.stcd || 'DEMO001', stnm: '青云站' })))
