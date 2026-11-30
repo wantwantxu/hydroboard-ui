@@ -1,14 +1,64 @@
-
 import store from '../index'
 import Api from '@/api'
-import {getToken, removeToken, setToken} from '@/utils/token'
-import {removeAllCookies} from '@/utils/token';
+import { getToken, removeToken, removeAllCookies } from '@/utils/token'
+
+const MENU_PATH_ALIASES = {
+  '/': '/index',
+  '/sl323/striver': '/water',
+  '/sl323/stpptn': '/rainfall',
+  '/sl323/strsvr': '/water'
+}
+
+const VALID_ROUTES = new Set([
+  '/index',
+  '/warning',
+  '/rainfall',
+  '/water',
+  '/radar',
+  '/single',
+  '/forecast',
+  '/analysis'
+])
+
+let initialization = null
+
+function unwrap(response) {
+  return (response && (response.result || response.data)) || response || {}
+}
+
+function normalizeMenuPath(path) {
+  if (!path) return ''
+  const cleanPath = String(path).split('?')[0]
+  return MENU_PATH_ALIASES[cleanPath] || cleanPath
+}
+
+function clearPortalState() {
+  store.commit('menu/SET_MENUS', [])
+  store.commit('dict/SET_DICTS', {})
+  store.commit('dict/SET_PORTAL_CONFIG', {})
+  window.userMenus = []
+  window.layerTree = []
+  window.baseLayers = []
+  window.portalConfig = {}
+  window.dicts = {}
+  window.dict = {}
+}
+
+function resetInitialization() {
+  initialization = null
+}
 
 export default {
   clearAll() {
     removeAllCookies()
-    localStorage.clear()
+    removeToken()
+    localStorage.removeItem('dict')
+    localStorage.removeItem('portalConfig')
+    clearPortalState()
+    store.dispatch('auth/completeAuth', false)
+    resetInitialization()
   },
+
   getUserInfo() {
     return store.getters['user/userInfo'] || {}
   },
@@ -17,13 +67,51 @@ export default {
     return store.getters['menu/menus'] || []
   },
 
+  getMenuItems() {
+    const items = []
+    const seen = new Set()
+    const visit = (menus) => {
+      ;(menus || []).forEach((menu) => {
+        const hidden = menu.isShow === 0 || menu.isShow === '0' || menu.isShow === false
+        if (!hidden) {
+          const path = normalizeMenuPath(menu.path)
+          if (path && VALID_ROUTES.has(path) && !seen.has(path)) {
+            seen.add(path)
+            items.push({
+              id: menu.id,
+              name: menu.name,
+              path,
+              icon: menu.icon,
+              permission: menu.permission,
+              meta: { icon: menu.icon }
+            })
+          }
+        }
+        if (Array.isArray(menu.children) && menu.children.length) visit(menu.children)
+      })
+    }
+    visit(this.getMenus())
+    return items
+  },
+
+  getFirstMenuPath() {
+    const menus = this.getMenuItems()
+    return menus.length ? menus[0].path : '/index'
+  },
+
+  isPathAllowed(path) {
+    const normalized = normalizeMenuPath(path)
+    if (normalized === '/index') return true
+    return this.getMenuItems().some((item) => item.path === normalized)
+  },
+
   getDict(dictKey) {
     const dicts = store.getters['dict/dicts'] || {}
     return dicts[dictKey] || []
   },
-  getAllDicts() {
 
-    let dicts = store.getters['dict/dicts']
+  getAllDicts() {
+    const dicts = store.getters['dict/dicts'] || {}
     if (!dicts || !Object.keys(dicts).length) {
       return store.dispatch('dict/getDictList').then(() => this.applyPortalConfigToDicts())
     }
@@ -32,11 +120,11 @@ export default {
 
   applyPortalConfigToDicts() {
     const dicts = store.getters['dict/dicts'] || {}
-    const pc = window.portalConfig || {}
+    const portalConfig = window.portalConfig || {}
     const merged = { ...dicts }
-    Object.keys(pc).forEach((k) => {
-      if (merged[k] === undefined) {
-        merged[k] = [{ value: pc[k] }]
+    Object.keys(portalConfig).forEach((key) => {
+      if (merged[key] === undefined) {
+        merged[key] = [{ value: portalConfig[key] }]
       }
     })
     window.dicts = Object.freeze(merged)
@@ -51,84 +139,88 @@ export default {
   },
 
   getPortalConfigValue(key, defaultValue) {
-    const config = this.getPortalConfig()
-    const val = config[key]
-    return val === undefined || val === null || val === '' ? defaultValue : val
+    const value = this.getPortalConfig()[key]
+    return value === undefined || value === null || value === '' ? defaultValue : value
   },
 
   async loadPortalData() {
-
-    const portalRaw = await Api.portalInit('hydroboard')
-    const portalData = portalRaw.result || portalRaw
+    const portalRaw = await Api.portalInit()
+    const portalData = unwrap(portalRaw)
 
     if (portalData.userInfo) {
       store.commit('user/SET_USER_INFO', portalData.userInfo)
     }
 
-    window.userMenus = portalData.menus || []
     store.commit('menu/SET_MENUS', portalData.menus || [])
-
     window.layerTree = portalData.layerTree || []
-
-    if (portalData.portalConfig) {
-      window.portalConfig = portalData.portalConfig
-    }
-
+    store.commit('dict/SET_PORTAL_CONFIG', portalData.portalConfig || {})
     window.baseLayers = portalData.baseLayers || []
 
-    this.applyPortalConfigToDicts()
+    return portalData
   },
-  async initDevApp() {
 
-    const userInfo = store.getters['user/userInfo']
-    if (!userInfo || !userInfo.id) {
-      await store.dispatch('user/getUserInfo')
-    }
+  async initializeAuth() {
+    if (initialization) return initialization
 
-    const dicts = store.getters['dict/dicts'] || {}
-    if (Object.keys(dicts).length === 0) {
-      await store.dispatch('dict/getDictList')
-    }
-
-    await store.dispatch('dict/getPortalConfig')
-
-    try {
-      if (!(window.userMenus && window.userMenus.length)) {
-        await this.loadPortalData()
+    initialization = (async () => {
+      if (!getToken()) {
+        store.dispatch('auth/completeAuth', false)
+        return false
       }
-    } catch (e) {
-      console.warn('开发环境门户数据加载失败（可忽略）', e)
-    }
-  },
-  async initApp(code) {
-    try {
-      const clientId = process.env.OAUTH_CLIENT_ID || 'rbjoint'
-      const res = await Api.getToken({clientId, code: code})
 
-      let obj
       try {
-        obj = JSON.parse(res.result)
-      } catch (parseError) {
-        throw new Error(`token解析失败: ${parseError.message}`)
+        await store.dispatch('user/getUserInfo')
+        await this.loadPortalData()
+        try {
+          await this.getAllDicts()
+        } catch (error) {
+          console.error('字典加载失败，已降级为空字典', error)
+          this.applyPortalConfigToDicts()
+        }
+        store.dispatch('auth/completeAuth', true)
+        return true
+      } catch (error) {
+        console.error('门户初始化失败', error)
+        this.clearAll()
+        return false
       }
+    })()
 
-      if (!obj.access_token) {
-        throw new Error('接口未返回有效的access_token')
-      }
-      removeToken()
-      setToken(obj.access_token)
+    return initialization
+  },
 
+  async login(credentials) {
+    try {
+      await store.dispatch('user/login', credentials)
       await this.loadPortalData()
-
-      const dicts = store.getters['dict/dicts'] || {}
-      if (Object.keys(dicts).length === 0) {
-        await store.dispatch('dict/getDictList')
+      try {
+        await this.getAllDicts()
+      } catch (error) {
+        console.error('字典加载失败，已降级为空字典', error)
+        this.applyPortalConfigToDicts()
       }
-
+      store.dispatch('auth/completeAuth', true)
+      initialization = Promise.resolve(true)
+      return this.getUserInfo()
     } catch (error) {
-      console.error('生产环境初始化失败:', error)
-      removeToken()
+      this.clearAll()
       throw error
     }
+  },
+
+  async logout() {
+    try {
+      await store.dispatch('user/logout')
+    } finally {
+      this.clearAll()
+    }
+  },
+
+  async initDevApp() {
+    return this.initializeAuth()
+  },
+
+  async initApp() {
+    return this.initializeAuth()
   }
 }

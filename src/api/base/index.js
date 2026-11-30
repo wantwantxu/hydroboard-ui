@@ -1,7 +1,6 @@
 import {http} from '@/http'
-import da from "element-ui/src/locale/lang/da";
 const API_HOST = process.env.API_HOST
-const MODE = process.env.MODE === 'SITE_B'
+const SYSTEM_CODE = process.env.SYSTEM_CODE || 'hydrolink'
 
 const API_URL = API_HOST + '/sl'
 const SS_API = API_HOST + '/ss'
@@ -10,19 +9,20 @@ const GP_API = API_HOST + '/gp'
 const STATIS_API = API_HOST + '/stats'
 const DY_VIDEOURL_API = API_HOST + '/sl/hik'
 
-const OAUTH_API = API_HOST + '/oauth'
-const SYS_API = API_HOST + '/sys'
+const AUTH_API = API_HOST + '/auth'
+const SYS_API = API_HOST
 const API_HOST_MAP = process.env.API_HOST_MAP
 const API_URL_MAP = API_HOST_MAP + '/map/geoserver/demo'
 
 export default {
 
   listDict: () => http(SYS_API + '/sysDict/listDict', 'get'),
-  getPortalConfig: (systemCode) => http(SS_API + '/portalConfig/getBySystem?systemCode=' + encodeURIComponent(systemCode), 'get'),
-  logout: (token) => http(OAUTH_API + '/token/' + token, 'del'),
-  getToken: (data) => http(SYS_API + '/sysUser/login', 'get', data),
+  getPortalConfig: (systemCode = SYSTEM_CODE) => http(SS_API + '/portalConfig/getBySystem?systemCode=' + encodeURIComponent(systemCode), 'get'),
+  login: (data) => http(AUTH_API + '/login', 'postJson', data),
+  logout: () => http(AUTH_API + '/logout', 'postJson'),
+  getToken: (data) => http(AUTH_API + '/login', 'postJson', data),
 
-  portalInit: (systemCode) => http(SYS_API + '/sysPortal/init' + (systemCode ? '?systemCode=' + encodeURIComponent(systemCode) : ''), 'get'),
+  portalInit: (systemCode = SYSTEM_CODE) => http(SYS_API + '/sysPortal/init?systemCode=' + encodeURIComponent(systemCode), 'get'),
   getFujiangGeojson: () => http(API_HOST + '/static/basin.json', 'get', {}),
   getExtent: (data) => http(API_URL_MAP + '/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=demo:basin&maxFeatures=50&outputFormat=application%2Fjson', 'get', data),
   getExtentBaseArea: (data) => http(API_URL_MAP + '/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=demo:basin&maxFeatures=50&outputFormat=application%2Fjson', 'get', data),
@@ -108,7 +108,7 @@ export default {
   listOutOfGrz: (data) => http(API_HOST + '/stats/river/listExceedGuarantee', 'get', data),
   listOutReservoir: (data) => http(API_HOST + '/stats/rsvr/listExceedFloodLimit', 'get', data),
   listOutReservoirDsflz: (data) => http(API_HOST + '/stats/rsvr/listExceedCheckLevel', 'get', data),
-  getRainStationList: (data) => http(API_URL + '/stPptnR/listLatestInstantRain', 'get', data),
+  getRainStationList: (data) => http(API_URL + '/stPptnR/getCumulativeRainByHours', 'get', data),
   listOutReservoirFsltdz: (data) => http(API_HOST + '/stats/rsvr/listExceedFloodLimit', 'get', data),
 
   listHexinzhouislandInfo: (data) => http(SS_API + '/hexinzhouislandInfo/list', 'get', data),

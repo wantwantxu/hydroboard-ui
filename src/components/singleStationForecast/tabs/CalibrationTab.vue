@@ -5,48 +5,38 @@
         <h2 class="card-title"><span class="bar"></span>参数率定</h2>
         <div class="form-grid">
           <div>
-            <label>率定期典型样本</label>
-            <el-select :value="calibSetId" size="small" style="width:100%" popper-class="hydro-light-select" @change="$emit('calib-set-change', $event)">
-              <el-option
-                v-for="s in calibSets"
-                :key="s.id"
-                :label="setLabel(s)"
-                :value="s.id"
-              />
-            </el-select>
+            <label>率定开始时间</label>
+            <el-date-picker v-model="calibrationStart" type="datetime" size="small" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" style="width:100%" />
           </div>
           <div>
-            <label>检验期验证样本</label>
-            <el-select :value="validSetId" size="small" style="width:100%" popper-class="hydro-light-select" @change="$emit('valid-set-change', $event)">
-              <el-option
-                v-for="s in validSets"
-                :key="s.id"
-                :label="setLabel(s)"
-                :value="s.id"
-              />
-            </el-select>
+            <label>率定结束时间</label>
+            <el-date-picker v-model="calibrationEnd" type="datetime" size="small" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" style="width:100%" />
+          </div>
+          <div>
+            <label>独立检验开始</label>
+            <el-date-picker v-model="validationStart" type="datetime" size="small" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" style="width:100%" />
+          </div>
+          <div>
+            <label>独立检验结束</label>
+            <el-date-picker v-model="validationEnd" type="datetime" size="small" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" style="width:100%" />
           </div>
           <div>
             <label>全局优化算法</label>
-            <el-select v-model="algo" size="small" style="width:100%" popper-class="hydro-light-select">
-              <el-option label="SCE-UA 复合形混合演化算法" value="SCE-UA" />
-              <el-option label="GA 实数编码遗传算法" value="GA" />
-              <el-option label="PSO 自适应粒子群优化" value="PSO" />
+            <el-select model-value="DE" disabled size="small" style="width:100%" popper-class="hydro-light-select">
+              <el-option label="差分进化（确定性种子）" value="DE" />
             </el-select>
           </div>
           <div>
             <label>目标函数准则</label>
-            <el-select v-model="obj" size="small" style="width:100%" popper-class="hydro-light-select">
+            <el-select model-value="NSE" disabled size="small" style="width:100%" popper-class="hydro-light-select">
               <el-option label="最大化纳什效率系数 (NSE)" value="NSE" />
-              <el-option label="最大化克林-古普塔效率 (KGE)" value="KGE" />
-              <el-option label="洪峰相对误差最小化 + NSE" value="PEAK" />
             </el-select>
           </div>
         </div>
 
         <div class="table-hd">
           <span>率定区间</span>
-          <span class="muted">代数 40</span>
+          <span class="muted">{{ calibrationSummary }}</span>
         </div>
         <el-table :data="rows" size="mini" height="240" stripe>
           <el-table-column prop="name" label="参数" min-width="120" />
@@ -72,7 +62,7 @@
         <div class="metrics">
           <div class="metric"><span>率定期 NSE</span><strong class="sky">{{ metrics.nse }}</strong></div>
           <div class="metric"><span>检验期 KGE</span><strong class="indigo">{{ metrics.kge }}</strong></div>
-          <div class="metric"><span>洪峰合格率 (QR)</span><strong class="green">{{ metrics.qr }}%</strong></div>
+          <div class="metric"><span>洪峰误差</span><strong class="green">{{ metrics.qr }}%</strong></div>
         </div>
         <div class="progress"><div class="bar" :style="{ width: progress + '%' }"></div></div>
         <div ref="chartRef" class="chart"></div>
@@ -83,48 +73,54 @@
 
 <script>
 import * as echarts from 'echarts'
+import forecastApi from '@/api/forecast'
 
 export default {
   name: 'CalibrationTab',
   props: {
     model: { type: Object, required: true },
     paramsMap: { type: Object, default: () => ({}) },
-    sampleSets: { type: Array, default: () => [] },
-    calibSetId: { type: String, default: '' },
-    validSetId: { type: String, default: '' }
+    stcd: { type: String, required: true },
+    area: { type: Number, default: 1000 },
+    upstreamStcd: { type: String, default: '' }
   },
   data() {
     return {
-      algo: 'SCE-UA',
-      obj: 'NSE',
+      calibrationStart: '2025-01-01 00:00',
+      calibrationEnd: '2025-01-31 00:00',
+      validationStart: '2025-02-01 00:00',
+      validationEnd: '2025-03-02 00:00',
       running: false,
       done: false,
       progress: 0,
-      metrics: { nse: '0.842', kge: '0.858', qr: '88.5' },
+      metrics: { nse: '—', kge: '—', qr: '—' },
       bestMap: {},
       chart: null,
-      timer: null,
-      nseSeries: [],
-      convSeries: []
+      nseSeries: []
     }
   },
   computed: {
-    calibSets() {
-      return (this.sampleSets || []).filter((s) => s.purpose === 'calib')
-    },
-    validSets() {
-      return (this.sampleSets || []).filter((s) => s.purpose === 'valid')
+    calibrationSummary() {
+      if (this.model.key === 'updown') return '0-24h 滞时扫描 · 固定关系独立检验'
+      if (this.model.key === 'muskingum') return '两阶段确定性网格搜索'
+      return '20 代 · 12 种群 · 确定性种子'
     },
     calibParams() {
-      const all = (this.model.paramGroups || []).flatMap((g) =>
-        (g.kind === 'initial' || (g.groupName || '').includes('初始')) ? [] : (g.params || [])
-      )
+      const all = (this.model.paramGroups || []).flatMap((g) => g.params || [])
       const keys = this.model.calibKeys
+      const definitions = this.model.key === 'updown'
+        ? [
+          { key: 'lagHours', name: '传播滞时', min: 0, max: 24, unit: 'h' },
+          { key: 'a', name: '流量回归系数', min: -10, max: 10, unit: '-' },
+          { key: 'b', name: '流量回归截距', min: -1000, max: 1000, unit: 'm³/s' }
+        ]
+        : []
+      const candidates = all.concat(definitions)
       if (Array.isArray(keys) && keys.length) {
-        const map = Object.fromEntries(all.map((p) => [p.key, p]))
+        const map = Object.fromEntries(candidates.map((p) => [p.key, p]))
         return keys.map((k) => map[k]).filter(Boolean)
       }
-      return all.slice(0, 8)
+      return candidates.slice(0, 8)
     },
     rows() {
       return this.calibParams.map((p) => ({
@@ -137,7 +133,7 @@ export default {
       }))
     },
     statusText() {
-      if (this.running) return '进化寻优中'
+      if (this.running) return '后端率定中'
       if (this.done) return '已完成'
       return '待启动'
     },
@@ -147,19 +143,26 @@ export default {
       return ''
     }
   },
+  watch: {
+    stcd() { this.resetResult() },
+    'model.key'() { this.resetResult() }
+  },
   mounted() {
     this.$nextTick(() => this.initChart())
     window.addEventListener('resize', this.resize)
   },
   beforeDestroy() {
     window.removeEventListener('resize', this.resize)
-    if (this.timer) clearInterval(this.timer)
     if (this.chart) this.chart.dispose()
   },
   methods: {
-    setLabel(s) {
-      const n = (s.eventIds || []).length
-      return `${s.name}（${n}场）`
+    resetResult() {
+      this.done = false
+      this.progress = 0
+      this.bestMap = {}
+      this.nseSeries = []
+      this.metrics = { nse: '—', kge: '—', qr: '—' }
+      this.renderChart()
     },
     initChart() {
       if (!this.$refs.chartRef) return
@@ -172,57 +175,55 @@ export default {
     renderChart() {
       if (!this.chart) return
       this.chart.setOption({
-        grid: { left: 48, right: 48, top: 30, bottom: 30 },
-        legend: { data: ['NSE', '收敛度%'], textStyle: { color: '#64748b', fontSize: 11 } },
+        grid: { left: 48, right: 30, top: 30, bottom: 30 },
         tooltip: { trigger: 'axis' },
         xAxis: { type: 'category', data: this.nseSeries.map((_, i) => `G${i + 1}`), axisLabel: { color: '#64748b' } },
-        yAxis: [
-          { type: 'value', min: 0.5, max: 1, axisLabel: { color: '#64748b' }, splitLine: { lineStyle: { color: '#e2e8f0' } } },
-          { type: 'value', min: 0, max: 100, axisLabel: { color: '#64748b' }, splitLine: { show: false } }
-        ],
-        series: [
-          { name: 'NSE', type: 'line', data: this.nseSeries, smooth: true, lineStyle: { color: '#0284c7' }, itemStyle: { color: '#0284c7' } },
-          { name: '收敛度%', type: 'line', yAxisIndex: 1, data: this.convSeries, smooth: true, lineStyle: { color: '#0d9488' }, itemStyle: { color: '#0d9488' } }
-        ]
+        yAxis: { type: 'value', axisLabel: { color: '#64748b' }, splitLine: { lineStyle: { color: '#e2e8f0' } } },
+        series: [{ name: '率定期 NSE', type: 'line', data: this.nseSeries, smooth: true, lineStyle: { color: '#0284c7' }, itemStyle: { color: '#0284c7' } }]
       })
     },
-    start() {
-      if (this.running) return
+    async start() {
+      if (this.running || !this.stcd) return
       this.running = true
       this.done = false
-      this.progress = 0
+      this.progress = 10
       this.nseSeries = []
-      this.convSeries = []
       this.bestMap = {}
-      let gen = 0
-      let nse = 0.72
-      this.timer = setInterval(() => {
-        gen += 1
-        nse = Math.min(0.94, nse + 0.008 + Math.random() * 0.01)
-        const conv = Math.min(98, gen * 2.4 + Math.random() * 2)
-        this.nseSeries.push(Number(nse.toFixed(4)))
-        this.convSeries.push(Number(conv.toFixed(1)))
-        this.progress = Math.round((gen / 40) * 100)
+      try {
+        const response = await forecastApi.runCalibration({
+          modelKey: this.model.key,
+          stcd: this.stcd,
+          upstreamStcd: this.upstreamStcd || undefined,
+          area: this.area,
+          calibrationStart: this.calibrationStart,
+          calibrationEnd: this.calibrationEnd,
+          validationStart: this.validationStart,
+          validationEnd: this.validationEnd,
+          populationSize: 12,
+          generations: 20,
+          seed: 20261130
+        })
+        const result = response.result || response
         this.metrics = {
-          nse: nse.toFixed(3),
-          kge: (nse - 0.02).toFixed(3),
-          qr: (80 + gen * 0.25).toFixed(1)
+          nse: this.format(result.metrics?.calibration?.nse),
+          kge: this.format(result.metrics?.validation?.kge),
+          qr: this.format(result.metrics?.validation?.peakErrorPercent)
         }
+        this.nseSeries = (result.convergence || []).map((point) => point.nse)
+        ;(result.params || []).forEach((param) => { this.bestMap[param.name] = Number(param.value) })
+        this.done = true
+        this.progress = 100
         this.renderChart()
-        if (gen >= 40) {
-          clearInterval(this.timer)
-          this.timer = null
-          this.running = false
-          this.done = true
-          const map = {}
-          this.calibParams.forEach((p) => {
-            const cur = Number(this.paramsMap[p.key])
-            map[p.key] = Number((cur * (0.97 + Math.random() * 0.08)).toFixed(3))
-          })
-          this.bestMap = map
-          this.$message.success('率定完成')
-        }
-      }, 80)
+        this.$emit('complete', result)
+        this.$message.success(`率定完成，数据源：${result.dataSource}`)
+      } catch (error) {
+        this.$message.error(error?.response?.data?.message || error?.message || '率定失败')
+      } finally {
+        this.running = false
+      }
+    },
+    format(value) {
+      return value == null || value === '' || !Number.isFinite(Number(value)) ? '—' : Number(value).toFixed(3)
     },
     apply() {
       if (!this.done) return

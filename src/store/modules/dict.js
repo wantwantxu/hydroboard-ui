@@ -1,6 +1,8 @@
 import Api from '@/api'
 import { DEMO_DICTS, DEMO_PORTAL_CONFIG } from '@/mock/data/portal'
 
+const USE_MOCK = String(import.meta.env.VITE_USE_MOCK ?? 'true') !== 'false'
+
 const state = {
   dicts: [],
   portalConfig: {}
@@ -25,16 +27,18 @@ const actions = {
   async getDictList({ commit }) {
     try {
       const dictRes = await Api.listDict()
-      commit('SET_DICTS', dictRes.result || DEMO_DICTS)
+      commit('SET_DICTS', dictRes.result || dictRes.data || dictRes || {})
     } catch (e) {
+      if (!USE_MOCK) throw e
       commit('SET_DICTS', DEMO_DICTS)
     }
   },
   async getPortalConfig({ commit }) {
     try {
-      const res = await Api.getPortalConfig('hydroboard')
-      commit('SET_PORTAL_CONFIG', res.result || DEMO_PORTAL_CONFIG)
+      const res = await Api.getPortalConfig()
+      commit('SET_PORTAL_CONFIG', res.result || res.data || res || {})
     } catch (e) {
+      if (!USE_MOCK) throw e
       commit('SET_PORTAL_CONFIG', DEMO_PORTAL_CONFIG)
     }
   }
@@ -52,7 +56,7 @@ const getters = {
         state.dicts = parsed
         return parsed
       } catch (e) {
-        return DEMO_DICTS
+        return USE_MOCK ? DEMO_DICTS : {}
       }
     }
     return state.dicts

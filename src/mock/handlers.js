@@ -74,14 +74,14 @@ export function resolveMockResponse(config) {
   const params = parseParams(config)
 
 
-  if (match(url, '/sys/sysPortal/init')) return ok(getPortalInitPayload())
-  if (match(url, '/sys/sysDict/listDict')) return ok(DEMO_DICTS)
+  if (match(url, '/sysPortal/init') || match(url, '/sys/sysPortal/init')) return ok(getPortalInitPayload())
+  if (match(url, '/sysDict/listDict') || match(url, '/sys/sysDict/listDict')) return ok(DEMO_DICTS)
   if (match(url, '/portalConfig/getBySystem')) return ok(DEMO_PORTAL_CONFIG)
-  if (match(url, '/sys/sysUser/info')) return ok(DEMO_USER)
-  if (match(url, '/sys/sysUser/login')) {
-    return ok(JSON.stringify({ access_token: 'demo-token', token_type: 'bearer', expires_in: 86400 }))
+  if (match(url, '/sysUser/info') || match(url, '/sys/sysUser/info')) return ok(DEMO_USER)
+  if (match(url, '/auth/login') || match(url, '/sys/sysUser/login')) {
+    return ok({ token: 'demo-token', accessToken: 'demo-token', tokenType: 'Bearer', expiresIn: 86400 })
   }
-  if (match(url, '/oauth/token/') && (method === 'delete' || method === 'del')) return ok(true)
+  if (match(url, '/auth/logout') || match(url, '/oauth/token/')) return ok(true)
 
 
   if (match(url, '/stPptnR/getLatestRain') || match(url, '/stPptnR/listLatestInstantRain')) {

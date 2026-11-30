@@ -21,7 +21,7 @@ export const HYDRO_MODELS = {
     tone: 'sky',
     peakMultiplier: 1.0,
     lagShift: 0,
-    calibKeys: ['K', 'WUM', 'WLM', 'WDM', 'C', 'B', 'IMP', 'SM', 'EX', 'KG', 'KSS', 'CI', 'CG', 'CS', 'L'],
+    calibKeys: ['WUM', 'WLM', 'B', 'SM', 'KG', 'KSS'],
     paramGroups: [
       {
         groupName: '蒸散发参数 (ET)',
@@ -81,8 +81,9 @@ export const HYDRO_MODELS = {
     blurb: '逐日递推计算前期影响雨量 Pa，建立 P+Pa 与次洪净雨深 R 的经验相关，结合时段单位线推求出口流量过程。',
     icon: 'el-icon-cloudy',
     tone: 'teal',
-    paramMode: 'upload',
-    supportsCalibration: false,
+    paramMode: 'edit',
+    supportsCalibration: true,
+    calibKeys: ['Ka', 'Imm', 'fc', 'UH_Tp', 'UH_Qp'],
     peakMultiplier: 0.94,
     lagShift: 1,
     paramGroups: [
@@ -146,6 +147,7 @@ export const HYDRO_MODELS = {
   updown: {
     key: 'updown',
     name: '上下游相关',
+    calibKeys: ['lagHours', 'a', 'b'],
     title: '上下游相关预报模型',
     desc: '相应水位/流量 · 传播滞时与区间合成',
     blurb: '利用上游控制站实测流量过程，考虑传播时间与坦化折减，叠加区间入流实现干流断面作业预报。',
@@ -174,6 +176,7 @@ export const HYDRO_MODELS = {
   muskingum: {
     key: 'muskingum',
     name: '马斯京根',
+    calibKeys: ['K', 'X'],
     title: '马斯京根河道演进模型',
     desc: '槽蓄方程 · 分段连续演进 (K, x, N)',
     blurb: '基于水量平衡与线性槽蓄方程，将长河道划分为 N 个特征河段依次演算。',
@@ -185,7 +188,7 @@ export const HYDRO_MODELS = {
       {
         groupName: '槽蓄方程物理参数 (Storage Equation)',
         params: [
-          { key: 'K', name: '蓄量常数 (传播时间 K)', val: 8.5, min: 1.0, max: 48.0, step: 0.5, unit: 'h', desc: '河段槽蓄量与蓄量流量之比' },
+          { key: 'K', name: '蓄量常数 (传播时间 K)', val: 3.0, min: 0.5, max: 12.0, step: 0.1, unit: 'h', desc: '河段槽蓄量与蓄量流量之比' },
           { key: 'X', name: '流量比重因子 x', val: 0.24, min: 0.0, max: 0.50, step: 0.01, unit: '-', desc: '天然河道一般取 0.15~0.35' },
           { key: 'N', name: '特征河段分段数 N', val: 4, min: 1, max: 15, step: 1, unit: '段', desc: '需满足 K/N ≈ Δt 稳定性条件' },
           { key: 'Ql_coef', name: '沿程旁侧入流折算系数', val: 1.08, min: 0.80, max: 1.50, step: 0.02, unit: '-', desc: '两岸漫流补给流量修正' }
@@ -360,6 +363,17 @@ export function buildZqCurve(basin) {
   return list
 }
 
+export function buildForecastRainfall(hours = 72) {
+  const list = []
+  for (let i = 0; i < hours; i++) {
+    const rain = i < 18
+      ? Math.max(0, 6 + Math.sin(i / 2.2) * 10 + (i % 3) * 1.2)
+      : Math.max(0, 2.2 - (i - 18) / 40 + Math.sin(i / 5) * 1.1)
+    list.push(Math.round(rain * 10) / 10)
+  }
+  return list
+}
+
 export function buildForecastSeries(basin, modelKey, hours = 72) {
   const model = HYDRO_MODELS[modelKey] || HYDRO_MODELS.xaj
   const warnQ = basin.warnQ || 4500
@@ -369,15 +383,14 @@ export function buildForecastSeries(basin, modelKey, hours = 72) {
   const now = new Date()
   now.setMinutes(0, 0, 0)
   const list = []
+  const rainfall = buildForecastRainfall(hours)
   let peakQ = 0
   let peakIdx = 0
   let overHours = 0
   let volume = 0
   for (let i = 0; i < hours; i++) {
     const t = new Date(now.getTime() + i * 3600 * 1000)
-    const rain = i < 18
-      ? Math.max(0, 6 + Math.sin(i / 2.2) * 10 + (i % 3) * 1.2)
-      : Math.max(0, 2.2 - (i - 18) / 40 + Math.sin(i / 5) * 1.1)
+    const rain = rainfall[i]
     const waveCenter = 28 + lag
     const q = Math.round(
       (base + warnQ * 0.95 * peakMul * Math.exp(-Math.pow((i - waveCenter) / 10, 2)) + Math.sin(i / 7) * 80) * 10

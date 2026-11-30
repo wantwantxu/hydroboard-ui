@@ -179,10 +179,12 @@ export default {
           endDate: this.formData[1]
 
         }).then(response => {
-        if (response.code === 200) {
-          this.sumRain = response.result[0].rain
+        if (response.code === 200 && Array.isArray(response.result) && response.result.length > 0) {
+          this.sumRain = response.result[0].drp || 0
+        } else {
+          this.sumRain = 0
         }
-      })
+      }).catch(() => { this.sumRain = '--' })
     },
 
     getStatus(status) {
@@ -208,20 +210,23 @@ export default {
     },
     getMaxRainOfHour(h) {
       Api.getRainStationList({
-        stcd: this.options.stcd,
-        startDate: this.formData[0],
-        endDate: this.formData[1],
-        hourList: h.join()}).then((res) => {
-        if (res.code === 200) {
-          for (let i = 0; i < res.result.length; i++) {
-            if (res.result[i].length > 0) {
-              this['hour' + this.hourList[i]] = res.result[i][0].rain
-            }
-            if (res.result[i].length === 0) {
-              this['hour' + this.hourList[i]] = 0
-            }
-          }
+        stcdList: [this.options.stcd],
+        hours: h.join()
+      }).then((res) => {
+        if (res.code === 200 && Array.isArray(res.result) && res.result.length > 0) {
+          const rainByHour = res.result[0].rainByHour || {}
+          this.hourList.forEach(hour => {
+            this['hour' + hour] = rainByHour[hour] || 0
+          })
+        } else {
+          this.hourList.forEach(hour => {
+            this['hour' + hour] = 0
+          })
         }
+      }).catch(() => {
+        this.hourList.forEach(hour => {
+          this['hour' + hour] = '--'
+        })
       })
     },
     getData() {
@@ -230,7 +235,7 @@ export default {
         startDate: this.formData[0],
         endDate: this.formData[1]
       }).then((res) => {
-        const result = res.result
+        const result = Array.isArray(res.result) ? res.result : []
         let maxYaxis = 0
         let datas = []
         let labels = []

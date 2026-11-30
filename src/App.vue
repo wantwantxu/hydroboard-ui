@@ -1,21 +1,25 @@
 <template>
-  <div class="wrapper" v-if="authCompleted && authSuccess">
-    
-    <keep-alive>
-      <map-area/>
-    </keep-alive>
-    <router-view/>
+  <div class="wrapper">
+    <login-page v-if="!authCompleted || !authSuccess" />
+    <template v-else>
+      <keep-alive>
+        <map-area/>
+      </keep-alive>
+      <router-view/>
+    </template>
   </div>
 </template>
 
 <script>
 import mapArea from '@/components/map/leaflet'
+import loginPage from '@/pages/login/index.vue'
 import { mapState } from 'vuex'
 
   export default {
     name: 'App',
     components: {
-      mapArea
+      mapArea,
+      loginPage
     },
     computed: {
       ...mapState('auth', [

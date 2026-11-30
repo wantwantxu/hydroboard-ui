@@ -1,8 +1,8 @@
 # 水情一张图（HydroBoard UI 演示版）
 
-面向水利防汛与水雨情监测的「一张图」大屏前端开源演示项目。基于 **Vue 2 + Vite + Leaflet + ECharts + Element UI**，内置 Mock 数据，**无需后端即可独立运行**。
+面向水利防汛与水雨情监测的「一张图」大屏前端。基于 **Vue 2 + Vite + Leaflet + ECharts + Element UI**，默认对接 water-platform 真实后端，也可显式开启内置 Mock 独立运行。
 
-> 演示 / 学习用途：已去除 OAuth、权限校验与真实项目接口，测站与水雨情均为虚构数据。
+> 联调模式使用 auth-basic 单应用认证、数据库动态菜单、RBAC/ABAC 与 PostgreSQL 水雨情数据；Mock 模式使用虚构演示数据。
 
 ## 业务介绍
 
@@ -96,7 +96,7 @@
 - **UI**：Element UI
 - **地图**：Leaflet（默认天地图影像，可切换高德 / 智图等国内图源）
 - **图表**：ECharts
-- **请求**：Axios（`src/mock` 拦截并返回模拟数据）
+- **请求**：Axios（默认真实 API，可选 `src/mock` 演示数据）
 - **其他**：Turf、dayjs、Sass
 
 ## 覆盖的水利行业业务
@@ -134,7 +134,7 @@ npm run preview
 
 ### Mock 说明
 
-- 默认开启：`VITE_USE_MOCK=true`（见 `.env.development` / `.env.production`）
+- Mock 默认关闭，对接真实 water-platform 后端；仅显式设置 `VITE_USE_MOCK=true` 时开启演示数据（见 `.env.development` / `.env.production`）
 - 核心代码：`src/mock/`
   - `handlers.js`：按 URL 匹配返回模拟响应
   - `data/portal.js`：菜单、标题、底图、字典
@@ -148,11 +148,11 @@ hydroboard-ui/
 ├── docs/screenshots/     # 界面截图
 ├── public/               # 静态资源
 ├── src/
-│   ├── api/              # 接口定义（演示版由 Mock 承接）
+│   ├── api/              # 真实接口定义（可选 Mock）
 │   ├── components/       # 地图、面板、弹窗等
-│   ├── mock/             # 前端 Mock
+│   ├── mock/             # 可选前端 Mock
 │   ├── pages/            # 业务页面
-│   ├── router/           # 路由（无登录拦截）
+│   ├── router/           # 路由（登录与动态菜单拦截）
 │   └── store/            # Vuex
 ├── package.json
 └── vite.config.js
@@ -163,7 +163,7 @@ hydroboard-ui/
 - License：MIT（见 `LICENSE`）
 - npm 包名：`hydroboard-ui`
 - 演示数据与站名为虚构，请勿当作真实测报成果使用
-- 已移除：OAuth/SSO、角色权限过滤、内网地址与真实密钥
+- 联调模式使用 auth-basic、RBAC/ABAC 和数据库动态菜单；演示账号仅用于本地测试
 - 地图默认使用天地图等国内公开瓦片；生产环境请替换为自己的合规密钥与图源
 
 ## 水利信息化兼职 / 合作

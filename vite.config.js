@@ -28,8 +28,19 @@ export default defineConfig(({ mode }) => {
     server: {
       host: '0.0.0.0',
       port: devPort,
-      open: false
-
+      open: false,
+      proxy: {
+        '/api': {
+          target: env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:15010',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/api/, '')
+        },
+        '/websocket': {
+          target: env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:15010',
+          changeOrigin: true,
+          ws: true
+        }
+      }
     },
     build: {
       outDir: 'dist',
@@ -51,6 +62,7 @@ export default defineConfig(({ mode }) => {
       'process.env.WS_HOST': JSON.stringify(env.VITE_WS_HOST || ''),
       'process.env.LOGIN_URL': JSON.stringify(env.VITE_LOGIN_URL || ''),
       'process.env.LOGOUT_URL': JSON.stringify(env.VITE_LOGOUT_URL || '/'),
+      'process.env.SYSTEM_CODE': JSON.stringify(env.VITE_SYSTEM_CODE || 'hydrolink'),
       'process.env.LAYERS': JSON.stringify(env.VITE_LAYERS || ''),
       'process.env.OAUTH_CLIENT_ID': JSON.stringify(env.VITE_OAUTH_CLIENT_ID || 'demo')
     },

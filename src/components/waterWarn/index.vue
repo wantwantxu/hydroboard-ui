@@ -30,9 +30,9 @@ import Api from '@/api'
 export default {
   data() {
     return {
-      riverWarn: 0,
-      riverGuard: 0,
-      rsvrWarn: 0
+      riverWarn: '--',
+      riverGuard: '--',
+      rsvrWarn: '--'
     }
   },
   mounted() {
@@ -43,17 +43,17 @@ export default {
       Api.listOut({}).then((res) => {
         const list = (res && (res.result || res.data)) || res || []
         this.riverWarn = Array.isArray(list) ? list.length : 0
-      }).catch(() => { this.riverWarn = 0 })
+      }).catch(() => { this.riverWarn = '--' })
 
       Api.listOutOfGrz({}).then((res) => {
         const list = (res && (res.result || res.data)) || res || []
         this.riverGuard = Array.isArray(list) ? list.length : 0
-      }).catch(() => { this.riverGuard = 0 })
+      }).catch(() => { this.riverGuard = '--' })
 
       Api.listOutReservoir({}).then((res) => {
         const list = (res && (res.result || res.data)) || res || []
         this.rsvrWarn = Array.isArray(list) ? list.length : 0
-      }).catch(() => { this.rsvrWarn = 0 })
+      }).catch(() => { this.rsvrWarn = '--' })
     }
   }
 }
