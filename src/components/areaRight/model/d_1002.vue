@@ -144,7 +144,7 @@ export default {
   beforeDestroy(){
 
     this.SocketService.unRegisterCallBack('productivity')
-    this.SocketService.ws.close()
+    this.SocketService.close()
   },
   mounted() {
     this.handleTabClick()

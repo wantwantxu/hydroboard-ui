@@ -87,7 +87,7 @@ export default {
       }
     },
     getWaterList(queryParam) {
-      this.queryParam = queryParam
+      this.querParam = queryParam
       Api.listNewRiverAll({
         sttpList: ['ZZ', 'ZP', 'DD', 'ZQ', 'RR', 'ZC', 'ZD'],
         startTime: queryParam.startDate,

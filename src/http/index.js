@@ -2,6 +2,7 @@ import axios from 'axios'
 import qs from 'qs'
 import { Message } from 'element-ui'
 import Vue from 'vue'
+import { getToken, removeToken } from '@/utils/token'
 
 Vue.component(Message.name, Message)
 
@@ -9,6 +10,12 @@ axios.interceptors.request.use(
   (config) => {
     config.headers = config.headers || {}
     config.headers['X-Requested-With'] = 'XMLHttpRequest'
+    const requestUrl = String(config.url || '')
+    const sameOrigin = requestUrl.startsWith('/') || requestUrl.startsWith(window.location.origin)
+    const token = getToken()
+    if (token && sameOrigin && config.headers.Authorization === undefined) {
+      config.headers.Authorization = 'Bearer ' + token
+    }
     if (config.method === 'get' && !config.paramsSerializer) {
       config.paramsSerializer = (params) => qs.stringify(params, { arrayFormat: 'repeat' })
     }
@@ -21,10 +28,17 @@ axios.interceptors.response.use(
   (response) => response,
   (error) => {
     const response = error.response
+    const status = (response && response.status) || -1
+    const responseData = (response && response.data) || {}
+    const requestUrl = String((error.config && error.config.url) || '')
+    if (status === 401 && !requestUrl.includes('/auth/login') && window.location.pathname !== '/login') {
+      removeToken()
+      window.location.assign('/login')
+    }
     return Promise.reject({
-      message: error.message || '网络异常',
+      message: responseData.message || responseData.msg || error.message || '网络异常',
       response: response || null,
-      status: (response && response.status) || -1
+      status
     })
   }
 )
@@ -50,7 +64,7 @@ function checkCode(res) {
     return res
   } else if (responseData.code !== 200) {
 
-    throw new Error(responseData.msg || `业务错误：错误码 ${responseData.code}`)
+    throw new Error(responseData.message || responseData.msg || `业务错误：错误码 ${responseData.code}`)
   }
 
   return res
@@ -232,7 +246,8 @@ export async function http(
 
   } catch (err) {
 
-    const errMsg = err.message || '操作失败，请重试'
+    const responseData = (err.response && err.response.data) || {}
+    const errMsg = responseData.message || responseData.msg || err.message || '操作失败，请重试'
 
     if (!document.querySelector('.el-message--error')) {
       Message({

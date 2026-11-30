@@ -45,7 +45,6 @@ import Api from './../../api'
 import * as L from 'leaflet'
 import appService from '@/store/services/appService'
 
-const dict = appService.getAllDicts()
 export default {
   components: {
     headerArea,
@@ -109,14 +108,16 @@ export default {
       bondarylayer: '',
       time: '',
       index: 0,
-      isPlay: true
+      isPlay: true,
+      dict: {}
     }
   },
   mounted() {
-
-    this.getFeatureWfs('5')
-
-    this.pictureFlood('6159218363eca09cb5cd5ba7b4e602c0')
+    appService.getAllDicts().then((dict) => {
+      this.dict = dict
+      this.getFeatureWfs('5')
+      this.pictureFlood('6159218363eca09cb5cd5ba7b4e602c0')
+    })
   },
   methods: {
     toggleS(obj, i) {
@@ -154,7 +155,9 @@ export default {
     },
 
     getFeatureWfs(typeName) {
-      const wmsServices = JSON.parse(dict.wmsServices[0].value)
+      const wmsItems = this.dict.wmsServices || []
+      if (!wmsItems.length) return
+      const wmsServices = JSON.parse(wmsItems[0].value)
 
       if (wmsServices.floodIP !== undefined && wmsServices.floodIP !== '') {
         return
@@ -266,13 +269,10 @@ export default {
     },
 
     pictureFlood(id) {
-      if (dict.wmsServices == undefined && dict.wmsServices == '') {
-        return
-      }
-      let wmsServices = JSON.parse(dict.wmsServices[0].value)
-      if (wmsServices.floodIP == undefined && wmsServices.floodIP == '') {
-        return
-      }
+      const wmsItems = this.dict.wmsServices || []
+      if (!wmsItems.length) return
+      const wmsServices = JSON.parse(wmsItems[0].value)
+      if (!wmsServices.floodIP) return
 
       window.mpPlugin.floodInundationImage().datasetId = id
       window.mpPlugin.floodInundationImage().getData()

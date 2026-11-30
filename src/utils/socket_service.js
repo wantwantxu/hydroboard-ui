@@ -1,3 +1,4 @@
+import { getToken } from '@/utils/token'
 
 export default class SocketService {
 
@@ -19,6 +20,10 @@ export default class SocketService {
     lockReconnect = false
 
     reconnectCount = 0
+
+    reconnectTimer = null
+
+    closed = false
 
     that = this
 
@@ -46,20 +51,26 @@ export default class SocketService {
     }
 
     reconnect() {
+      if (this.closed) return;
       this.reconnectCount++
       if(this.lockReconnect) return;
       this.lockReconnect = true;
-      setTimeout(()=> {
+      this.reconnectTimer = setTimeout(()=> {
+          this.reconnectTimer = null;
           this.connect();
           this.lockReconnect = false;
       }, 60000)
     }
     connect() {
       const self = this;
+      if (this.closed) return;
       if (!window.WebSocket) {
         return alert('您的浏览器不支持websocket!')
       }
-      this.ws = new WebSocket(this.config.url)
+      const token = getToken()
+      if (!token) return
+      const separator = this.config.url.includes('?') ? '&' : '?'
+      this.ws = new WebSocket(this.config.url + separator + 'token=' + encodeURIComponent(token))
       this.ws.onopen = () => {
         console.log('连接服务端成功')
         this.heartCheck.reset().start(this.ws);
@@ -74,7 +85,9 @@ export default class SocketService {
         const recvData = JSON.parse(msg.data)
         if (!recvData.ping) {
           const socketType = 'productivity'
-          this.callBackMapping[socketType].call(this, recvData)
+          if (this.callBackMapping[socketType]) {
+            this.callBackMapping[socketType].call(this, recvData)
+          }
         }
       }
     }
@@ -85,6 +98,21 @@ export default class SocketService {
 
     unRegisterCallBack(socketType) {
       this.callBackMapping[socketType] = null
+    }
+
+    close() {
+      this.closed = true
+      clearTimeout(this.reconnectTimer)
+      this.reconnectTimer = null
+      this.heartCheck.reset()
+      if (this.ws) {
+        this.ws.onopen = null
+        this.ws.onclose = null
+        this.ws.onmessage = null
+        this.ws.onerror = null
+        this.ws.close()
+        this.ws = null
+      }
     }
 
 }

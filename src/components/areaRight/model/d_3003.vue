@@ -120,7 +120,7 @@ export default {
   beforeDestroy(){
 
     this.SocketService.unRegisterCallBack('productivity')
-    this.SocketService.ws.close()
+    this.SocketService.close()
   },
   mounted() {
     this.$refs.reservoirStationRef.init({startDate: this.formData['date'][0], endDate: this.formData['date'][1]})

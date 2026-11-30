@@ -1,6 +1,6 @@
 import router from './router'
 import appService from '@/store/services/appService'
-import store from './store'
+import { getToken } from '@/utils/token'
 
 router.onError((err) => {
   window.__trace = window.__trace || []
@@ -13,12 +13,25 @@ router.afterEach((to) => {
 })
 
 router.beforeEach(async (to, from, next) => {
-  try {
-    await appService.initDevApp()
-    await appService.getAllDicts()
-    await store.dispatch('auth/completeAuth', true)
-  } catch (e) {
-    console.error('演示环境初始化失败', e)
+  if (to.path === '/login') {
+    if (getToken() && await appService.initializeAuth()) {
+      return next(appService.getFirstMenuPath())
+    }
+    return next()
   }
+
+  if (!getToken()) {
+    return next({ path: '/login', query: { redirect: to.fullPath } })
+  }
+
+  const authenticated = await appService.initializeAuth()
+  if (!authenticated) {
+    return next({ path: '/login', query: { redirect: to.fullPath } })
+  }
+
+  if (!appService.isPathAllowed(to.path)) {
+    return next(appService.getFirstMenuPath())
+  }
+
   next()
 })

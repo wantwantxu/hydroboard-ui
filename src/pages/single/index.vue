@@ -13,7 +13,7 @@
           :plan-list="schemeOptions"
           :objects-id="state.basinId"
           :plan-id="activeSchemeId"
-          :can-run="true"
+          :can-run="!running"
           @objects-change="onBasinChange"
           @plan-change="onSchemeChange"
           @plan-create="openSchemeCreate"
@@ -23,6 +23,37 @@
           @events="eventDialogVisible = true"
           @run="runForecast"
         />
+
+        <div class="scenario-bar">
+          <label>上游站
+            <el-select v-model="state.upstreamStcd" size="mini" clearable placeholder="上下游模型必选" class="scenario-input">
+              <el-option v-for="item in basinOptions" :key="item.id" :label="item.name" :value="item.id" />
+            </el-select>
+          </label>
+          <label>面积(km²)
+            <el-input-number v-model="state.area" :min="0.01" :precision="2" size="mini" class="area-input" />
+          </label>
+          <label>起报时间
+            <el-date-picker v-model="scenario.startTime" type="datetime" size="mini" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" class="scenario-input" />
+          </label>
+          <label>时长(h)
+            <el-input-number v-model="scenario.hours" :min="1" :max="720" size="mini" class="hours-input" />
+          </label>
+          <label>种子
+            <el-input-number v-model="scenario.seed" size="mini" class="hours-input" />
+          </label>
+          <label>总雨量(mm)
+            <el-input-number v-model="scenario.totalRainfall" :min="0" size="mini" class="hours-input" />
+          </label>
+          <label>数据库情景
+            <el-select v-model="state.scenarioId" size="mini" clearable placeholder="生成并入库" class="scenario-input" @change="onScenarioChange">
+              <el-option v-for="item in state.scenarios" :key="item.id" :label="`${item.scenarioName} / ${item.source}`" :value="item.id" />
+            </el-select>
+          </label>
+          <button type="button" class="scenario-btn" :disabled="scenarioBusy" @click="generateScenario">
+            {{ scenarioBusy ? '入库中...' : '生成模拟雨量并入库' }}
+          </button>
+        </div>
 
         <workbench-tabs v-model="activeTab" :tabs="tabs" />
 
@@ -48,12 +79,11 @@
             v-if="activeTab === 'calibration' && supportsCalibration"
             :model="currentModel"
             :params-map="state.paramsMap"
-            :sample-sets="state.sampleSets"
-            :calib-set-id="state.calibSetId"
-            :valid-set-id="state.validSetId"
-            @calib-set-change="state.calibSetId = $event"
-            @valid-set-change="state.validSetId = $event"
+            :stcd="currentBasin.code"
+            :upstream-stcd="state.upstreamStcd"
+            :area="state.area"
             @apply="onCalibApply"
+            @complete="onCalibrationComplete"
           />
 
           <result-tab
@@ -135,7 +165,7 @@ import {
   upsertSampleSet,
   removeSampleSet
 } from '@/components/singleStationForecast/hydroStore'
-import { buildForecastSeries } from '@/mock/data/hydroTwin'
+import forecastApi from '@/api/forecast'
 
 const BASE_TABS = [
   { key: 'stations', label: '测站拓扑', icon: 'el-icon-share' },
@@ -167,10 +197,34 @@ export default {
       basinDialogVisible: false,
       schemeDialogVisible: false,
       schemeDialogMode: 'create',
-      eventDialogVisible: false
+      eventDialogVisible: false,
+      running: false,
+      scenarioBusy: false,
+      scenarioRequestId: 0,
+      scenario: {
+        startTime: '',
+        hours: 72,
+        seed: 20261130,
+        totalRainfall: 135
+      }
     }
   },
+  created() {
+    const now = new Date()
+    now.setMinutes(0, 0, 0)
+    const pad = (value) => String(value).padStart(2, '0')
+    this.scenario.startTime = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:00`
+    this.loadStations()
+  },
+  watch: {
+    'state.modelKey'() { this.loadScenarios() },
+    'state.basinId'() { this.loadScenarios() },
+    'state.upstreamStcd'() { this.loadScenarios() }
+  },
   computed: {
+    isRouting() {
+      return ['muskingum', 'updown'].includes(this.state.modelKey)
+    },
     currentBasin() {
       return getBasin(this.state)
     },
@@ -203,14 +257,59 @@ export default {
     forecastTitle() {
       const b = this.currentBasin
       const m = this.currentModel
+      if (!b) return `${m.name} · 72h 过程线`
       return `${b.name} · ${m.name} · 72h 过程线`
     }
   },
   methods: {
     noop() {},
+    async loadStations() {
+      try {
+        const response = await forecastApi.listStations()
+        const data = response.result || response
+        const stations = Array.isArray(data) ? data : (data.records || [])
+        this.state.basins = stations.map((station) => ({
+          id: station.stcd,
+          code: station.stcd,
+          name: station.stnm || station.stcd,
+          river: station.rvnm || station.bsnm || '未配置流域',
+          area: 1000,
+          length: 50,
+          slope: 1.2,
+          warnZ: 0,
+          warnQ: 0,
+          guarQ: 0,
+          baseFlow: 0,
+          selectedNodeId: `${station.stcd}_outlet`,
+          stations: [{
+            id: `${station.stcd}_outlet`,
+            code: station.stcd,
+            name: station.stnm || station.stcd,
+            type: station.sttp || '水文站',
+            elev: '',
+            weight: 1,
+            reading: '',
+            active: true,
+            x: 420,
+            y: 220,
+            targetId: '',
+            dist: 0,
+            lag: 0
+          }]
+        }))
+        if (this.state.basins.length && !this.state.basins.some((b) => b.id === this.state.basinId)) {
+          this.state.basinId = this.state.basins[0].id
+        }
+        await this.loadScenarios()
+      } catch (error) {
+        this.state.basins = []
+        this.state.basinId = ''
+      }
+    },
     onModelChange(key) {
       switchModel(this.state, key)
       this.state.forecastPayload = null
+      this.state.calibrationId = null
       if (!this.supportsCalibration && this.activeTab === 'calibration') {
         this.activeTab = 'params'
       }
@@ -219,6 +318,7 @@ export default {
     onBasinChange(id) {
       this.state.basinId = id
       this.state.forecastPayload = null
+      this.state.calibrationId = null
     },
     onBasinSave(form) {
       const b = this.currentBasin
@@ -296,6 +396,57 @@ export default {
       this.state.schemeDirty = true
       saveCurrentScheme(this.state)
     },
+    onCalibrationComplete(result) {
+      this.state.calibrationId = result.id
+    },
+    async loadScenarios() {
+      const requestId = ++this.scenarioRequestId
+      const stcd = this.isRouting ? this.state.upstreamStcd : this.currentBasin?.code
+      this.state.scenarioId = null
+      this.state.scenarios = []
+      if (!stcd) return
+      try {
+        const response = await forecastApi.listRainfallScenarios({ stcd, limit: 30 })
+        if (requestId !== this.scenarioRequestId) return
+        const result = response.result || response
+        this.state.scenarios = result.records || result || []
+      } catch (error) {
+        if (requestId === this.scenarioRequestId) this.state.scenarios = []
+      }
+    },
+    onScenarioChange(id) {
+      this.state.forecastPayload = null
+      this.state.calibrationId = null
+    },
+    async generateScenario() {
+      const stcd = this.isRouting ? this.state.upstreamStcd : this.currentBasin?.code
+      if (!stcd || !this.scenario.startTime) {
+        this.$message.warning('请选择测站和起报时间')
+        return
+      }
+      this.scenarioBusy = true
+      try {
+        const response = await forecastApi.generateRainfallScenario({
+          stcd,
+          scenarioName: `模拟降雨_${this.scenario.startTime}_${this.scenario.seed}`,
+          startTime: this.scenario.startTime,
+          hours: this.scenario.hours,
+          seed: this.scenario.seed,
+          totalRainfall: this.scenario.totalRainfall
+        })
+        const result = response.result || response
+        await this.loadScenarios()
+        this.state.scenarioId = result.id
+        this.$message.success(`雨量情景已入库，ID：${result.id}`)
+        if (stcd !== (this.isRouting ? this.state.upstreamStcd : this.currentBasin?.code)) {
+          this.state.scenarioId = null
+        }
+      } catch (error) {
+        this.$message.error(error?.response?.data?.message || error?.message || '模拟雨量入库失败')
+      } finally {
+        this.scenarioBusy = false
+      }
+    },
     onSaveEvent(form) {
       const saved = upsertEvent(this.state, form)
       if (saved && (saved.tags || []).includes('compare') && saved.enabled && !this.state.compareEventId) {
@@ -315,10 +466,47 @@ export default {
         this.$message.warning('至少保留一个样本集')
       }
     },
-    runForecast() {
-      this.state.forecastPayload = buildForecastSeries(this.currentBasin, this.state.modelKey, 72)
-      this.activeTab = 'forecast'
-      this.$message.success('预报完成')
+    async runForecast() {
+      if (this.running) return
+      if (!this.currentBasin || !this.currentBasin.code) {
+        this.$message.warning('当前账号没有可用的预报测站')
+        return
+      }
+      if (this.state.modelKey === 'giuh') {
+        this.$message.warning('GIUH 前端参数与后端 K/A 参数契约不一致，暂无可执行接口')
+        return
+      }
+      if (!this.state.scenarioId) {
+        this.$message.warning('请先生成模拟雨量并入库，再执行预报')
+        return
+      }
+      if (this.isRouting && !this.state.upstreamStcd) {
+        this.$message.warning('上下游和马斯京根模型必须选择上游站')
+        return
+      }
+      this.running = true
+      try {
+        const response = await forecastApi.singleRun({
+          modelKey: this.state.modelKey,
+          stcd: this.currentBasin.code,
+          upstreamStcd: this.isRouting ? this.state.upstreamStcd : undefined,
+          scenarioId: this.state.scenarioId,
+          calibrationId: this.state.calibrationId || undefined,
+          area: this.state.area,
+          baseFlow: this.currentBasin.baseFlow,
+          warnQ: this.currentBasin.warnQ,
+          guarQ: this.currentBasin.guarQ,
+          params: this.state.paramsMap
+        })
+        const result = response.result || response
+        this.state.forecastPayload = result
+        this.activeTab = 'forecast'
+        this.$message.success(`预报完成，运行记录 ID：${result.runId}`)
+      } catch (error) {
+        this.$message.error(error?.response?.data?.message || error?.message || '预报失败')
+      } finally {
+        this.running = false
+      }
     }
   }
 }
@@ -335,6 +523,32 @@ export default {
   background: #f1f5f9;
   color: #334155;
   font-family: Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.scenario-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 20px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 12px;
+
+  label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+}
+.scenario-input { width: 190px; }
+.area-input, .hours-input { width: 96px; }
+.scenario-btn {
+  border: 1px solid #7dd3fc;
+  border-radius: 6px;
+  background: #f0f9ff;
+  color: #0369a1;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  &:disabled { opacity: .5; cursor: not-allowed; }
 }
 
 .workbench {

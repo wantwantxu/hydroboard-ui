@@ -102,23 +102,13 @@ export default {
         this.$refs.logoRef.innerHTML = title
       }
       document.title = title
-      const backendMenus = window.userMenus
-      if (backendMenus && backendMenus.length > 0) {
-
-        this.menu = backendMenus
-          .filter(m => m.path !== '/flood' && m.name !== '洪水淹没')
-          .map(m => ({
-            name: m.name,
-            path: m.path,
-            meta: m.meta || {}
-          }))
-        this.$nextTick(() => this.updateScrollState())
-      }
+      this.menu = AppService.getMenuItems()
+      this.$nextTick(() => this.updateScrollState())
     },
     navIcon(item) {
       const map = {
         '/index': 'el-icon-s-home',
-        '/rain': 'el-icon-heavy-rain',
+        '/rainfall': 'el-icon-heavy-rain',
         '/water': 'el-icon-s-data',
         '/flood': 'el-icon-warning-outline',
         '/forecast': 'el-icon-s-flag',
@@ -159,9 +149,12 @@ export default {
       window.location.reload()
     },
     async logoutClick() {
-      AppService.clearAll()
-      Message.success('演示版无需登录，已刷新本地状态')
-      window.location.reload()
+      try {
+        await AppService.logout()
+        Message.success('已退出登录')
+      } finally {
+        window.location.reload()
+      }
     },
     menuClick(path) {
       if (!path || this.isActive(path)) return
@@ -422,8 +415,9 @@ export default {
 
 .header-time {
   display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
   color: #00fff6;
   line-height: 1;
   white-space: nowrap;

@@ -3,7 +3,7 @@ import { resolveMockResponse } from './handlers'
 
 
 export function setupMock() {
-  const enabled = String(import.meta.env.VITE_USE_MOCK ?? 'true') !== 'false'
+  const enabled = String(import.meta.env.VITE_USE_MOCK ?? 'false') === 'true'
   if (!enabled) {
     console.info('[mock] disabled')
     return
