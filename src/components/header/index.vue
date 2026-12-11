@@ -108,6 +108,7 @@ export default {
     navIcon(item) {
       const map = {
         '/index': 'el-icon-s-home',
+        '/cockpit': 'el-icon-data-board',
         '/rainfall': 'el-icon-heavy-rain',
         '/water': 'el-icon-s-data',
         '/flood': 'el-icon-warning-outline',

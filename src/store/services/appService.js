@@ -11,6 +11,7 @@ const MENU_PATH_ALIASES = {
 
 const VALID_ROUTES = new Set([
   '/index',
+  '/cockpit',
   '/warning',
   '/rainfall',
   '/water',
