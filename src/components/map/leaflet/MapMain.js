@@ -88,6 +88,9 @@ const initMap = (div) => {
 
   BaseMap.loadlayers()
 
+  // 广播地图就绪，供需要复用全局地图的页面（如驾驶舱）等待初始化完成
+  window.mapReady = true
+  window.dispatchEvent(new CustomEvent('map-ready'))
 }
 const initMapTrack = (div) => {
   mapTrack = L.map(div, configMap)

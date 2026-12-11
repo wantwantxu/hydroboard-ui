@@ -1,6 +1,7 @@
 
 
 import pageHome from '../pages/home/index.vue'
+import pageCockpit from '../pages/cockpit/index.vue'
 import pageWarning from '../pages/warning/index.vue'
 import pageRainfall from '../pages/rainfall/index.vue'
 import pageWater from '../pages/water/index.vue'
@@ -30,6 +31,10 @@ const router = new Router({
     {
       path: '/index',
       component: pageHome
+    },
+    {
+      path: '/cockpit',
+      component: pageCockpit
     },
     {
       path: '/warning',

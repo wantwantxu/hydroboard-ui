@@ -1,0 +1,886 @@
+/* =========================================================================
+   综合驾驶舱样式（移植自单文件版，px → rem 转换，基准 16px@1920）
+   配合 utils/flexible.js 根字体缩放，字体与尺寸随分辨率自适应
+   ========================================================================= */
+.ck-stage {
+  position: absolute;
+  top: var(--header-h, 5rem);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  background: transparent; // 底图复用全局 map-area（window.map）
+  pointer-events: none;    // 让地图可拖拽/缩放/点击，交互元素单独放开
+  color: #e2e8f0;
+  z-index: 490;
+
+  .ck-overlay {
+    position: absolute;
+    z-index: 700;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    top: 0.75rem;
+    bottom: 0.625rem; // 与底部条底边对齐
+    overflow-y: hidden; // 卡片随列高弹性收缩，不出现滚动空间
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+    > * { pointer-events: auto; }
+  }
+  .ck-left { left: 0.75rem; width: 23rem; }
+  .ck-right { right: 0.75rem; width: 23rem; }
+  @media (max-width: 1440px) {
+    .ck-left, .ck-right { width: 21rem; }
+  }
+  @media (max-width: 1280px) {
+    .ck-left, .ck-right { width: 19.5rem; }
+  }
+
+  /* 顶部摘要 */
+  .ck-head {
+    position: absolute;
+    z-index: 700;
+    top: 0.625rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    background: rgba(9, 24, 44, 0.72);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 0.625rem;
+    padding: 0.5rem 1rem;
+    pointer-events: none;
+    white-space: nowrap;
+
+    > * { pointer-events: auto; }
+  }
+  .ck-head-sep { width: 1px; height: 1.5rem; background: rgba(148, 163, 184, 0.3); margin: 0 0.625rem; flex-shrink: 0; }
+  .ck-duty {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    color: #94a3b8;
+    white-space: nowrap;
+    cursor: pointer;
+    padding: 0.25rem 0.375rem;
+    border-radius: 0.375rem;
+
+    &:hover { background: rgba(56, 189, 248, 0.08); }
+    strong { color: #7dd3fc; font-weight: 600; }
+
+    /* 悬停/点击固定显示值班联系表（文本可选中复制） */
+    .ck-duty-pop {
+      display: none;
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 19rem;
+      background: rgba(9, 24, 44, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 0.625rem;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+      padding: 0.625rem 0.75rem;
+      z-index: 1000;
+      cursor: default;
+      white-space: normal;
+      user-select: text;
+
+      .t {
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: #7dd3fc;
+        margin-bottom: 0.4375rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .ck-duty-copy {
+        font-size: 0.75rem;
+        color: #0c4a6e;
+        background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+        border: none;
+        border-radius: 0.3125rem;
+        padding: 0.125rem 0.5rem;
+        font-weight: 700;
+        cursor: pointer;
+
+        &:hover { filter: brightness(1.15); }
+      }
+      .r {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.375rem 0;
+        font-size: 0.875rem;
+        color: #cbd5e1;
+
+        + .r { border-top: 1px dashed rgba(148, 163, 184, 0.15); }
+        .role { width: 4rem; color: #94a3b8; flex-shrink: 0; }
+        b { color: #f8fafc; font-weight: 600; flex: 1; }
+        .phone { color: #7dd3fc; font-family: 'DIN Alternate', 'Bahnschrift', monospace; letter-spacing: 0.5px; }
+      }
+      .shift { margin-top: 0.4375rem; padding-top: 0.4375rem; border-top: 1px solid rgba(56, 189, 248, 0.2); font-size: 0.75rem; color: #64748b; }
+    }
+    &:hover .ck-duty-pop, &.pin .ck-duty-pop { display: block; }
+  }
+  .ck-duty-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.8);
+    animation: ckDutyPulse 2s infinite;
+  }
+  @keyframes ckDutyPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+  .ck-handover-btn {
+    margin-left: 0.625rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    font-size: 0.875rem;
+    color: #0c4a6e;
+    background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+    border: none;
+    border-radius: 0.4375rem;
+    padding: 0.375rem 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover { filter: brightness(1.12); box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+  }
+  /* 无报警演示切换按钮 */
+  .ck-demo-btn {
+    margin-left: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.875rem;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 0.4375rem;
+    padding: 0.375rem 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover { border-color: #38bdf8; color: #7dd3fc; }
+    &.on {
+      color: #052e16;
+      background: linear-gradient(135deg, #34d399, #10b981);
+      border-color: transparent;
+
+      &:hover { filter: brightness(1.12); box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+    }
+  }
+  /* 卡片骨架 */
+  .ck-card {
+    background: rgba(9, 24, 44, 0.78);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 0.625rem;
+    border-top: 3px solid #1890ff;
+    padding: 0.625rem 0.75rem 0.6875rem;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+
+    &.lvl-red { border-top-color: #ff4d4f; }
+    &.lvl-orange { border-top-color: #fa8c16; }
+    &.lvl-yellow { border-top-color: #eab308; }
+    &.lvl-blue { border-top-color: #1890ff; }
+    &.lvl-ok { border-top-color: #10b981; }
+  }
+  /* 侧列卡片以内容高度为基准均分剩余空间，既填满列高又不挤压内容 */
+  .ck-overlay > .ck-card { flex: 1 1 auto; min-height: 0; }
+  /* 列内卡片不足容量（<3 张）时：不拉满列高，保持内容自然高度、顶对齐 */
+  .ck-overlay.sparse > .ck-card { flex: 0 0 auto; }
+  .ck-card-h {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+
+    strong { font-size: 1.125rem; color: #f8fafc; }
+  }
+  .ck-chips { display: inline-flex; gap: 0.25rem; align-items: center; }
+  .ck-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    color: #cbd5e1;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 0.3125rem;
+    padding: 0.1875rem 0.4375rem;
+    font-style: normal;
+
+    i { width: 0.4375rem; height: 0.4375rem; border-radius: 50%; font-style: normal; }
+    &.c-red i { background: #ff4d4f; box-shadow: 0 0 4px #ff4d4f; }
+    &.c-orange i { background: #fa8c16; }
+    &.c-yellow i { background: #eab308; }
+    &.c-blue i { background: #38bdf8; }
+    &.c-ok i { background: #10b981; }
+    &:hover { border-color: #38bdf8; color: #7dd3fc; }
+  }
+
+  /* 最新报警行 + 图标（沉底对齐） */
+  .ck-latest {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-size: 0.9375rem;
+    color: #cbd5e1;
+    line-height: 1.4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+
+    .lt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    em { font-style: normal; color: #64748b; }
+    em.ok { color: #10b981; }
+  }
+  .ck-go {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.4375rem;
+    height: 1.4375rem;
+    border-radius: 0.3125rem;
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    cursor: pointer;
+
+    &:hover { background: rgba(56, 189, 248, 0.25); color: #bae6fd; box-shadow: 0 0 8px rgba(56, 189, 248, 0.35); }
+    &.ck-deal { color: #fcd34d; background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.3); }
+    &.ck-deal:hover { background: rgba(251, 191, 36, 0.25); color: #fde68a; box-shadow: 0 0 8px rgba(251, 191, 36, 0.35); }
+  }
+
+  /* 卡片标题栏关闭按钮（关闭后在左侧图标栏占位，点击恢复） */
+  .ck-card-close {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 0.3125rem;
+    color: #64748b;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    cursor: pointer;
+    padding: 0;
+
+    &:hover { color: #fda4af; border-color: rgba(251, 113, 133, 0.5); background: rgba(251, 113, 133, 0.12); }
+  }
+
+  /* 卡片展示配置（顶栏齿轮 + 下拉开关面板） */
+  .ck-cfg { position: relative; display: inline-flex; }
+  .ck-cfg-btn {
+    margin-left: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 0.4375rem;
+    cursor: pointer;
+
+    &:hover, &.on { border-color: #38bdf8; color: #7dd3fc; }
+  }
+  .ck-cfg-mask { position: fixed; inset: 0; z-index: 998; background: transparent; }
+  .ck-cfg-pop {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 1001;
+    width: 15rem;
+    background: rgba(9, 24, 44, 0.96);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 0.625rem;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+    padding: 0.625rem 0.75rem;
+
+    .t { font-size: 0.8125rem; font-weight: 700; color: #7dd3fc; margin-bottom: 0.4375rem; display: flex; justify-content: space-between; align-items: center; }
+    .ops a { font-size: 0.75rem; color: #38bdf8; cursor: pointer; font-weight: 400; margin-left: 0.625rem; &:hover { color: #bae6fd; } }
+    .r { display: flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.25rem; border-radius: 0.3125rem; cursor: pointer; font-size: 0.875rem; color: #cbd5e1; user-select: none;
+      &:hover { background: rgba(56, 189, 248, 0.08); }
+      + .r { border-top: 1px dashed rgba(148, 163, 184, 0.12); }
+      svg { width: 0.9375rem; height: 0.9375rem; color: #7dd3fc; flex-shrink: 0; }
+      .name { flex: 1; white-space: nowrap; }
+      &.off { color: #64748b; svg { color: #475569; } }
+      &.off .ck-switch { background: rgba(148, 163, 184, 0.35); }
+      &.off .ck-switch::after { left: 0.125rem; }
+    }
+    .hint { margin-top: 0.4375rem; padding-top: 0.4375rem; border-top: 1px solid rgba(56, 189, 248, 0.2); font-size: 0.75rem; color: #64748b; }
+  }
+  .ck-switch { flex-shrink: 0; width: 1.625rem; height: 0.9375rem; border-radius: 0.5rem; background: #10b981; position: relative; transition: background 0.2s ease; }
+  .ck-switch::after { content: ''; position: absolute; top: 0.125rem; left: calc(100% - 0.8125rem); width: 0.6875rem; height: 0.6875rem; border-radius: 50%; background: #fff; transition: left 0.2s ease; }
+
+  .ck-left, .ck-right { transition: transform 0.32s ease, opacity 0.32s ease; }
+  .ck-left.hide { transform: translateX(calc(-100% - 1.5rem)); opacity: 0; pointer-events: none; }
+  .ck-right.hide { transform: translateX(calc(100% + 1.5rem)); opacity: 0; pointer-events: none; }
+
+  .ck-feature { margin-top: 0.5625rem; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+
+  /* 大数字 + 侧排小指标 */
+  .ck-hero { display: flex; align-items: center; gap: 0.625rem; }
+  .ck-hero-num {
+    line-height: 1;
+    min-width: 0;
+
+    b { font-size: 2.125rem; font-weight: 800; color: #f8fafc; letter-spacing: -0.5px; }
+    b small { font-size: 0.875rem; font-weight: 500; color: #94a3b8; margin-left: 0.1875rem; }
+    b.warn { color: #ff7875; }
+    b.ok { color: #10b981; }
+    span { display: block; font-size: 0.875rem; color: #7dd3fc; margin-top: 0.3125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 9rem; }
+  }
+  .ck-hero-side {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.375rem 0.625rem;
+
+    &.cols-1 { grid-template-columns: 1fr; }
+    div { font-size: 0.875rem; color: #94a3b8; display: flex; justify-content: space-between; gap: 0.375rem; white-space: nowrap; }
+    div b { color: #e2e8f0; font-weight: 600; }
+    div b.warn { color: #ff7875; }
+  }
+
+  /* SVG 分级柱容器 */
+  .ck-spark { display: block; width: 100%; height: auto; margin-top: 0.375rem; background: rgba(2, 8, 20, 0.45); border: 1px solid rgba(56, 189, 248, 0.14); border-radius: 0.4375rem; }
+  .ck-spark-cap { display: flex; justify-content: space-between; font-size: 0.8125rem; color: #64748b; margin-top: 0.3125rem; white-space: nowrap; }
+
+  /* 水位/流量 双列对比小表 */
+  .ck-duo {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr 1.25fr;
+    gap: 0.375rem 0.375rem;
+    margin-top: 0.5rem;
+    align-items: center;
+
+    em { font-style: normal; font-size: 0.8125rem; color: #64748b; text-align: right; white-space: nowrap; }
+    span { font-size: 0.875rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    b { font-size: 0.875rem; font-weight: 600; color: #e2e8f0; text-align: right; white-space: nowrap; }
+    b.warn { color: #ff7875; }
+    b small { font-weight: 400; color: #94a3b8; font-size: 0.8125rem; margin-left: 0.25rem; }
+  }
+
+  /* 设备状态行 / 水情四色条 */
+  .ck-devrow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+
+    &:first-child { margin-top: 0; }
+    > span { min-width: 5rem; font-size: 0.875rem; color: #94a3b8; flex-shrink: 0; white-space: nowrap; }
+    .bar { flex: 1; height: 0.5625rem; border-radius: 0.25rem; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 0.25rem; background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+    .bar i.warn { background: linear-gradient(90deg, #fa8c16, #ffc069); }
+    .bar i.bad { background: linear-gradient(90deg, #ff4d4f, #ff7875); }
+    > b { min-width: 3.625rem; text-align: right; font-size: 0.875rem; color: #e2e8f0; flex-shrink: 0; }
+    > b.warn { color: #ff7875; }
+    > b.ok { color: #10b981; }
+  }
+
+  /* 枯水等级堆叠条 */
+  .ck-drybar { display: flex; height: 0.75rem; border-radius: 0.375rem; overflow: hidden; border: 1px solid rgba(148, 163, 184, 0.2); }
+  .ck-drybar i { display: block; height: 100%; }
+  .ck-drybar i.d0 { background: rgba(16, 185, 129, 0.75); }
+  .ck-drybar i.d1 { background: rgba(234, 179, 8, 0.8); }
+  .ck-drybar i.d2 { background: rgba(250, 140, 22, 0.85); }
+  .ck-drybar i.d3 { background: rgba(255, 77, 79, 0.9); }
+  .ck-drylegend { display: flex; justify-content: space-between; margin-top: 0.4375rem; white-space: nowrap; }
+  .ck-drylegend span { font-size: 0.8125rem; color: #94a3b8; display: inline-flex; align-items: center; gap: 0.25rem; }
+  .ck-drylegend span i { width: 0.375rem; height: 0.375rem; border-radius: 0.125rem; display: inline-block; }
+
+  /* 水工三指标横条行（替代原三轴雷达小三角，字大清晰） */
+  .ck-radar-wrap { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.125rem; }
+  .ck-radar-wrap .ck-hero { flex-shrink: 0; margin-top: 0; }
+  .ck-hym { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 0.375rem; }
+  .ck-hym .ck-devrow { margin-top: 0; cursor: pointer; border-radius: 0.25rem; }
+  .ck-hym .ck-devrow > span:first-child { min-width: 4.5rem; }
+  .ck-hym .ck-devrow:hover > span:first-child { color: #7dd3fc; }
+
+  /* 水电站宽版大卡：左侧大数字 + 四项指标横排瓦片（内容与原卡一致） */
+  .ck-wide .ck-feature { display: flex; align-items: center; } // 内容在卡内垂直居中
+  .ck-wide .ck-feature > * { width: 100%; }
+
+  /* 水电站/水工卡被排入侧列（窄列）时：横向宽版布局自动切换为纵向堆叠，避免挤压变形 */
+  .ck-overlay .ck-power { flex-direction: column; align-items: stretch; justify-content: center; gap: 0.5rem; height: 100%; }
+  .ck-overlay .ck-power > .ck-hero-num { width: auto; flex: none; border-right: none; border-bottom: 1px dashed rgba(148, 163, 184, 0.15); padding-right: 0; padding-bottom: 0.4375rem; }
+  .ck-overlay .ck-power-stats { flex: none; grid-template-columns: repeat(2, 1fr); }
+  .ck-overlay .ck-radar-wrap { flex-direction: column; align-items: stretch; justify-content: center; gap: 0.375rem; height: 100%; margin-top: 0; }
+  .ck-overlay .ck-radar-wrap .ck-hero { flex: none; }
+  .ck-overlay .ck-hym { flex: none; }
+  .ck-power { display: flex; align-items: center; gap: 0.875rem; }
+  .ck-power > .ck-hero-num {
+    width: 11rem;
+    flex-shrink: 0;
+    border-right: 1px dashed rgba(148, 163, 184, 0.15);
+    padding-right: 0.875rem;
+
+    span { max-width: none; }
+  }
+  .ck-power-stats {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+
+    > div {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 0.4375rem;
+      padding: 0.5rem 0.625rem;
+      font-size: 0.8125rem;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      white-space: nowrap;
+
+      b { font-size: 1.375rem; font-weight: 800; color: #e2e8f0; line-height: 1.15; }
+      b.warn { color: #ff7875; }
+      b small { font-size: 0.75rem; font-weight: 400; color: #94a3b8; margin-left: 0.125rem; }
+    }
+  }
+
+  /* 发送通知：通知按钮 + 通知动态列表 */
+  .ck-dispatch-btn {
+    margin-top: 0.625rem;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #0c4a6e;
+    background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+    border: none;
+    border-radius: 0.4375rem;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &:hover { filter: brightness(1.12); box-shadow: 0 0 12px rgba(56, 189, 248, 0.5); }
+  }
+  .ck-dhint {
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ck-dlist { margin-top: 0.625rem; display: flex; flex-direction: column; gap: 0.4375rem; }
+  .ck-drow {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    padding: 0.125rem 0.1875rem;
+
+    &:hover { background: rgba(56, 189, 248, 0.1); }
+    .dot { width: 0.4375rem; height: 0.4375rem; border-radius: 50%; flex-shrink: 0; }
+    .t { flex: 1; min-width: 0; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    em { font-style: normal; color: #64748b; font-size: 0.8125rem; flex-shrink: 0; }
+  }
+  .ck-dempty { font-size: 0.875rem; color: #10b981; padding: 0.25rem 0; }
+
+  /* 报讯：三指标横排 + 四段制报次条 */
+  .ck-tstats {
+    display: flex;
+    margin-top: 0.625rem;
+    border-top: 1px dashed rgba(148, 163, 184, 0.15);
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
+    padding: 0.5rem 0;
+
+    > div { flex: 1; text-align: center; cursor: pointer; }
+    > div + div { border-left: 1px dashed rgba(148, 163, 184, 0.18); }
+    b { display: block; font-size: 1.5625rem; font-weight: 800; color: #10b981; font-family: 'DIN Alternate', 'Bahnschrift', sans-serif; line-height: 1.2; }
+    > div.hot b { color: #ff7875; }
+    span { font-size: 0.8125rem; color: #94a3b8; white-space: nowrap; }
+    > div:hover b { color: #7dd3fc; }
+  }
+  .ck-tflow {
+    display: flex;
+    align-items: flex-start;
+    margin-top: 0.75rem;
+    padding: 0 0.5rem 0.125rem;
+
+    .tf-node { flex: 1; text-align: center; position: relative; }
+    .tf-node::before { content: ''; position: absolute; top: 0.1875rem; left: -50%; width: 100%; height: 1px; background: rgba(56, 189, 248, 0.3); }
+    .tf-node:first-child::before { display: none; }
+    .tf-node i { position: relative; z-index: 1; display: block; width: 0.4375rem; height: 0.4375rem; margin: 0 auto; border-radius: 50%; background: #0c4a6e; border: 1px solid #38bdf8; }
+    .tf-node span { display: block; font-size: 0.8125rem; color: #64748b; margin-top: 0.25rem; white-space: nowrap; }
+  }
+
+  /* 图例（内联于顶栏，不再悬浮于地图左下角，避免遮挡左列卡片） */
+  .ck-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.8125rem;
+    color: #cbd5e1;
+    white-space: nowrap;
+
+    span { display: inline-flex; align-items: center; gap: 0.25rem; }
+  }
+  .legend-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; display: inline-block; }
+
+  /* 底部条：两侧放不下的卡片移至地图下方居中横排 */
+  .ck-bottom {
+    position: absolute;
+    z-index: 700;
+    left: calc(23rem + 2rem);
+    right: calc(23rem + 2rem);
+    bottom: 0.625rem;
+    display: flex;
+    align-items: stretch;
+    gap: 0.625rem;
+    pointer-events: none;
+    transition: left 0.32s ease, right 0.32s ease;
+
+    > * { pointer-events: auto; }
+    > .ck-card { flex: 1 1 0; min-width: 0; }
+    > .ck-card.ck-wide { flex-grow: 1.6; } // 水电站宽版大卡
+
+    &.no-left { left: 0.75rem; }
+    &.no-right { right: 0.75rem; }
+  }
+  @media (max-width: 1440px) {
+    .ck-bottom { left: calc(21rem + 2rem); right: calc(21rem + 2rem); }
+    .ck-bottom.no-left { left: 0.75rem; }
+    .ck-bottom.no-right { right: 0.75rem; }
+  }
+  @media (max-width: 1280px) {
+    .ck-bottom { left: calc(19.5rem + 2rem); right: calc(19.5rem + 2rem); }
+    .ck-bottom.no-left { left: 0.75rem; }
+    .ck-bottom.no-right { right: 0.75rem; }
+  }
+  @media (max-width: 1100px) {
+    .ck-bottom { display: none; }
+  }
+
+  /* 项目原生地图工具条（测量/经纬网/地图图源）：避开右侧卡片列 */
+  .panel-right {
+    pointer-events: auto;
+    --area-right-tools-right: calc(23rem + 1.5rem);
+  }
+  @media (max-width: 1440px) {
+    .panel-right { --area-right-tools-right: calc(21rem + 1.5rem); }
+  }
+  @media (max-width: 1280px) {
+    .panel-right { --area-right-tools-right: calc(19.5rem + 1.5rem); }
+  }
+
+  /* 站点标记 */
+  .custom-station-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: 700;
+    font-size: 10px;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+  .pin-pulse-red { animation: pinRedPulse 1.6s infinite; }
+  @keyframes pinRedPulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 77, 79, 0.85); }
+    70% { box-shadow: 0 0 0 11px rgba(255, 77, 79, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 77, 79, 0); }
+  }
+}
+
+/* ===== 驾驶舱弹窗 / 抽屉（挂 body 下，仍在作用域内） ===== */
+.ck-modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  background: rgba(2, 8, 20, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ck-modal {
+  width: 60rem;
+  max-width: 92vw;
+  max-height: 86vh;
+  background: #fff;
+  border-radius: 0.75rem;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ck-modal-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #e2e8f0;
+
+  strong { font-size: 1rem; color: #0f172a; }
+  button {
+    border: none;
+    background: #f1f5f9;
+    color: #475569;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+
+    &:hover { background: #e2e8f0; color: #0f172a; }
+  }
+}
+.ck-modal-b { padding: 0.75rem 1rem 1rem; overflow-y: auto; }
+.ck-modal-b .ck-chart-box { height: 21.25rem; }
+.ck-pop-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  color: #334155;
+
+  .r { display: grid; grid-template-columns: 8.75rem 1fr 5rem; gap: 0.5rem; align-items: center; }
+  .bar { height: 0.5rem; background: #e2e8f0; border-radius: 6.1875rem; overflow: hidden; display: block; }
+  .bar i { display: block; height: 100%; }
+}
+.ck-note { font-size: 0.8125rem; color: #64748b; margin-bottom: 0.5rem; }
+
+/* 值班交接 */
+.ck-ho-summary {
+  background: #eff6ff;
+  border: 1px solid #bae0ff;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  color: #334155;
+  line-height: 1.9;
+
+  .t { font-weight: 700; color: #096dd9; margin-bottom: 0.25rem; }
+  .danger { color: #cf1322; font-weight: 700; }
+}
+.ck-ho-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.75rem;
+
+  .full { grid-column: 1 / -1; }
+}
+.ck-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.ck-table th { text-align: left; padding: 0.375rem; background: #f8fafc; color: #334155; }
+.ck-table td { padding: 0.375rem; border-top: 1px solid #e2e8f0; color: #334155; }
+
+/* 处置抽屉 */
+.ck-drawer-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 11900;
+  background: rgba(2, 8, 20, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+
+  &.open { opacity: 1; pointer-events: auto; }
+}
+.ck-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 34rem;
+  max-width: 94vw;
+  z-index: 11910;
+  background: #fff;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.35);
+  transform: translateX(105%);
+  transition: transform 0.28s ease;
+  display: flex;
+  flex-direction: column;
+
+  &.open { transform: translateX(0); }
+}
+.ck-drawer-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #e2e8f0;
+
+  strong { font-size: 1rem; color: #0f172a; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  button { border: none; background: #f1f5f9; color: #475569; width: 1.875rem; height: 1.875rem; border-radius: 0.375rem; cursor: pointer; &:hover { background: #e2e8f0; } }
+}
+.ck-drawer-b { flex: 1; overflow-y: auto; padding: 0.875rem 1rem 1.25rem; }
+.ck-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  padding: 0.1875rem 0.5625rem;
+  border-radius: 6.1875rem;
+  font-weight: 700;
+
+  &.level-red { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+  &.level-orange { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+  &.level-yellow { background: #fefce8; color: #ca8a04; border: 1px solid #fde68a; }
+  &.level-blue { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+}
+.ck-tag { font-size: 0.75rem; padding: 0.125rem 0.5rem; border-radius: 0.25rem; white-space: nowrap; }
+.ck-tag.st-0 { background: #fef2f2; color: #dc2626; }
+.ck-tag.st-1 { background: #fff7ed; color: #ea580c; }
+.ck-tag.st-2 { background: #eff6ff; color: #2563eb; }
+.ck-tag.st-3 { background: #f0fdf4; color: #16a34a; }
+.ck-tag.st-4 { background: #f1f5f9; color: #64748b; }
+
+.ck-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.625rem;
+  background: #f8fafc;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 0.875rem;
+  font-size: 0.875rem;
+  color: #334155;
+}
+.ck-snap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 0.875rem; }
+.ck-snap > div { padding: 0.5rem; border-radius: 0.375rem; text-align: center; font-size: 0.8125rem; color: #475569; }
+.ck-snap b { display: block; font-size: 1rem; font-weight: 800; margin: 0.125rem 0; }
+.ck-advice {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  margin-bottom: 0.875rem;
+  font-size: 0.875rem;
+  color: #78350f;
+
+  .t1 { font-weight: 700; color: #92400e; margin-bottom: 0.1875rem; }
+  .t2 { font-weight: 700; color: #065f46; margin: 0.375rem 0 0.125rem; }
+  .d2 { color: #047857; }
+}
+.ck-panel { border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 0.625rem; margin-bottom: 0.875rem; }
+.ck-panel-t { font-weight: 700; font-size: 0.875rem; margin-bottom: 0.375rem; color: #0f172a; }
+.ck-same {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.375rem 0.5rem;
+  background: #f8fafc;
+  border-radius: 0.3125rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  color: #334155;
+
+  &:hover { background: #eff6ff; }
+}
+.ck-recs { border-left: 2px solid #1890ff; padding-left: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.ck-recs > div { background: #f8fafc; padding: 0.5rem 0.625rem; border-radius: 0.375rem; font-size: 0.8125rem; color: #334155; }
+.ck-recs .rh { display: flex; justify-content: space-between; color: #64748b; margin-bottom: 0.125rem; }
+.ck-recs .rh b { color: #0f172a; }
+.ck-form {
+  background: #f0f7ff;
+  border: 1px solid #bae0ff;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+
+  .t { font-weight: 700; font-size: 0.875rem; color: #096dd9; margin-bottom: 0.5rem; }
+  label { display: block; font-size: 0.8125rem; color: #475569; margin: 0.375rem 0 0.25rem; }
+  select, input, textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.375rem;
+    padding: 0.4375rem 0.5625rem;
+    font-size: 0.875rem;
+    color: #0f172a;
+    background: #fff;
+
+    &:focus { outline: none; border-color: #1890ff; }
+  }
+  .ops { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.625rem; }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    border-radius: 0.375rem;
+    padding: 0.4375rem 1rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+
+    &:hover { border-color: #1890ff; color: #1890ff; }
+    &.primary { background: #1890ff; border-color: #1890ff; color: #fff; }
+    &.primary:hover { background: #096dd9; }
+  }
+}
+
+/* ���ӿڣ����ڸ߶� < 950px������ģʽ����Ƭ����ʱ���������ص� */
+@media (max-height: 950px) {
+  .ck-stage {
+    .ck-feature { margin-top: 0.4375rem; }
+    .ck-hero-side { gap: 0.25rem 0.5rem; }
+    .ck-duo { gap: 0.25rem 0.375rem; margin-top: 0.375rem; }
+    .ck-devrow { margin-top: 0.375rem; }
+    .ck-tstats { margin-top: 0.4375rem; padding: 0.375rem 0; }
+    .ck-tflow { margin-top: 0.5625rem; }
+    .ck-dlist { margin-top: 0.4375rem; gap: 0.3125rem; }
+    .ck-dispatch-btn { margin-top: 0.5rem; padding: 0.4375rem 0.75rem; }
+    .ck-latest { padding-top: 0.375rem; }
+    .ck-spark { margin-top: 0.25rem; }
+    .ck-power-stats > div { padding: 0.375rem 0.625rem; }
+  }
+}
+/* �����ӿڣ�< 800px���ʼǱ�+�����������һ����ǿ */
+@media (max-height: 800px) {
+  .ck-stage {
+    .ck-card { padding: 0.4375rem 0.625rem 0.5rem; }
+    .ck-card-h strong { font-size: 1rem; }
+    .ck-hero-num b { font-size: 1.75rem; }
+    .ck-hero-num span { margin-top: 0.1875rem; }
+    .ck-feature { margin-top: 0.375rem; }
+    .ck-hero-side { gap: 0.1875rem 0.5rem; }
+    .ck-duo { gap: 0.1875rem 0.375rem; margin-top: 0.3125rem; }
+    .ck-devrow { margin-top: 0.3125rem; }
+    .ck-tstats { margin-top: 0.375rem; padding: 0.25rem 0; }
+    .ck-tstats b { font-size: 1.375rem; }
+    .ck-dlist { margin-top: 0.375rem; gap: 0.25rem; }
+    .ck-dispatch-btn { margin-top: 0.4375rem; padding: 0.375rem 0.75rem; }
+    .ck-dhint { display: none; }
+    .ck-latest { padding-top: 0.3125rem; font-size: 0.875rem; }
+    .ck-spark-cap { display: none; }
+    .ck-drylegend { margin-top: 0.3125rem; }
+    .ck-power-stats > div { padding: 0.3125rem 0.5625rem; gap: 0.125rem; }
+    .ck-power-stats b { font-size: 1.1875rem; }
+  }
+}
