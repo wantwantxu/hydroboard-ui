@@ -34,8 +34,8 @@
           :key="model.key"
           type="button"
           class="model-btn"
-          :class="{ active: value === model.key }"
-          @click="$emit('input', model.key)"
+          :class="{ active: model.isPa ? paActive : (value === model.key && !paActive) }"
+          @click="model.isPa ? $emit('select-pa') : $emit('input', model.key)"
         >
           <div class="model-icon">
             <i :class="model.icon"></i>
@@ -53,7 +53,8 @@ import { HYDRO_MODEL_LIST, HYDRO_MODELS } from '@/mock/data/hydroTwin'
 export default {
   name: 'SingleStationForecastSidebar',
   props: {
-    value: { type: String, default: 'xaj' }
+    value: { type: String, default: 'xaj' },
+    paActive: { type: Boolean, default: false }
   },
   data() {
     return {
@@ -62,9 +63,13 @@ export default {
   },
   computed: {
     models() {
-      return HYDRO_MODEL_LIST
+      return [
+        ...HYDRO_MODEL_LIST,
+        { key: 'pa', title: 'PA计算', icon: 'el-icon-data-analysis', isPa: true }
+      ]
     },
     active() {
+      if (this.paActive) return { title: 'PA计算', icon: 'el-icon-data-analysis' }
       return HYDRO_MODELS[this.value] || HYDRO_MODELS.xaj
     }
   },

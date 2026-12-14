@@ -4,10 +4,22 @@
 
     <div class="workbench">
       <div class="workbench-aside">
-        <single-station-forecast v-model="state.modelKey" @input="onModelChange" />
+        <single-station-forecast
+          v-model="state.modelKey"
+          :pa-active="viewMode === 'pa'"
+          @input="onModelChange"
+          @select-pa="onSelectPa"
+        />
       </div>
 
-      <div class="workbench-main">
+      <div v-if="viewMode === 'pa'" class="workbench-main pa-main">
+        <pa-tab
+          :stations="state.basins"
+          :active-stcd="currentBasin && currentBasin.code ? currentBasin.code : ''"
+        />
+      </div>
+
+      <div v-else class="workbench-main">
         <scheme-bar
           :objects-list="basinOptions"
           :plan-list="schemeOptions"
@@ -148,6 +160,7 @@ import ParamsTab from '@/components/singleStationForecast/tabs/ParamsTab.vue'
 import CalibrationTab from '@/components/singleStationForecast/tabs/CalibrationTab.vue'
 import ResultTab from '@/components/singleStationForecast/tabs/ResultTab.vue'
 import CompareTab from '@/components/singleStationForecast/tabs/CompareTab.vue'
+import PaTab from '@/components/singleStationForecast/tabs/PaTab.vue'
 import {
   createHydroState,
   getBasin,
@@ -188,11 +201,13 @@ export default {
     ParamsTab,
     CalibrationTab,
     ResultTab,
-    CompareTab
+    CompareTab,
+    PaTab
   },
   data() {
     return {
       activeTab: 'params',
+      viewMode: 'workbench',
       state: createHydroState(),
       basinDialogVisible: false,
       schemeDialogVisible: false,
@@ -306,7 +321,11 @@ export default {
         this.state.basinId = ''
       }
     },
+    onSelectPa() {
+      this.viewMode = 'pa'
+    },
     onModelChange(key) {
+      this.viewMode = 'workbench'
       switchModel(this.state, key)
       this.state.forecastPayload = null
       this.state.calibrationId = null
@@ -576,6 +595,11 @@ export default {
   display: flex;
   flex-direction: column;
   background: #f1f5f9;
+}
+
+.workbench-main.pa-main {
+  overflow: auto;
+  padding: 4px 0 16px;
 }
 
 .tab-body {

@@ -376,10 +376,6 @@ export default {
             type: 'pie',
             radius: ['42%', '70%'],
             avoidLabelOverlap: true,
-            itemStyle: {
-              borderColor: 'rgba(6, 28, 40, 0.85)',
-              borderWidth: 2
-            },
             label: {
               color: '#9ad8e0',
               fontSize: 11
