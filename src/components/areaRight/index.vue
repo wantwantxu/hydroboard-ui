@@ -95,7 +95,7 @@ export default {
   position: absolute;
   right: var(--panel-gap, 1.25rem);
   top: var(--panel-top, 6.25rem);
-  bottom: var(--panel-gap, 1.25rem);
+  height: calc(100vh - var(--panel-top, 6.25rem) - var(--panel-gap, 1.25rem));
   z-index: 506;
   width: var(--area-right-w-full, clamp(18.75rem, 28vw, 26.25rem));
   min-width: 0;
@@ -104,11 +104,13 @@ export default {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: width 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+              height 0.32s cubic-bezier(0.4, 0, 0.2, 1);
 
   
   > div {
     width: 100%;
+    height: 100%;
     min-width: 0;
     max-width: 100%;
     box-sizing: border-box;
@@ -116,6 +118,7 @@ export default {
 
   &.min {
     width: var(--area-right-w-min, 11.875rem);
+    height: var(--map-tools-h, 3.5rem);
   }
 
   .title {

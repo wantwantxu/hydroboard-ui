@@ -1,47 +1,67 @@
 <template>
-  <div class="wrap" :class="{ 'bg-com': !isMin }">
+  <div class="wrap hb-panel video-panel" :class="{ 'bg-com': !isMin }">
     <title-box title="视频监控" second isVariable @change="toggle"/>
 
-    <div v-if="!isMin" class="body">
-      <div class="toolbar">
+    <template v-if="!isMin">
+      <div class="video-toolbar">
         <el-input
           v-model="search"
-          size="small"
+          size="mini"
           clearable
-          placeholder="请输入名称"
+          placeholder="搜索摄像头名称 / 站码"
           prefix-icon="el-icon-search"
         />
-        <button type="button" class="btn-monitor" @click="openMonitor()">
-          <i class="el-icon-monitor"></i> 分屏会商
+        <el-tooltip content="分屏会商" placement="bottom">
+          <button type="button" class="hb-icon-btn" @click="openMonitor()">
+            <i class="el-icon-monitor"></i>
+          </button>
+        </el-tooltip>
+      </div>
+
+      <div class="hb-seg-tabs">
+        <button
+          v-for="g in groupModes"
+          :key="g.value"
+          type="button"
+          :class="{ active: groupMode === g.value }"
+          @click="groupMode = g.value"
+        >
+          <i :class="g.icon"></i><span>{{ g.label }}</span>
         </button>
       </div>
 
-      <div class="table-box">
-        <el-table
-          :data="filteredList"
-          height="100%"
-          stripe
-          highlight-current-row
-          style="width: 100%"
-          @row-click="onRowClick"
-        >
-          <el-table-column label="序号" width="48" align="center">
-            <template slot-scope="scope">{{ scope.$index + 1 }}</template>
-          </el-table-column>
-          <el-table-column label="摄像头" align="left" show-overflow-tooltip>
-            <template slot-scope="{ row }">
-              <span class="dot" :class="row.online ? 'on' : 'off'"></span>
-              {{ row.stnm }}
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" width="64" align="center">
-            <template slot-scope="{ row }">
-              <span :class="row.online ? 'c-on' : 'c-off'">{{ row.online ? '在线' : '离线' }}</span>
-            </template>
-          </el-table-column>
-        </el-table>
+      <div class="hb-summary">
+        <span>共 <strong>{{ list.length }}</strong> 路</span>
+        <span>在线 <strong class="ok">{{ onlineCount }}</strong> · 离线 <strong class="off">{{ offlineCount }}</strong></span>
       </div>
-    </div>
+
+      <div class="hb-body">
+        <div class="video-tree-wrap">
+          <el-tree
+            ref="tree"
+            :key="groupMode"
+            class="video-tree"
+            :data="treeData"
+            node-key="id"
+            :props="treeProps"
+            :filter-node-method="filterNode"
+            highlight-current
+            default-expand-all
+            :expand-on-click-node="false"
+            @node-click="onNodeClick"
+            @node-dblclick="onNodeDblClick"
+          >
+            <span slot-scope="{ data }" class="tree-node" :class="{ leaf: !!data.stcd }">
+              <i v-if="data.stcd" class="node-icon" :class="data.online ? 'el-icon-video-camera' : 'el-icon-video-camera-solid'"></i>
+              <i v-else class="node-icon folder el-icon-folder-opened"></i>
+              <span class="name">{{ data.label }}</span>
+              <em v-if="data.stcd" class="status" :class="data.online ? 'on' : 'off'">{{ data.online ? '在线' : '离线' }}</em>
+              <span v-else class="tree-count">{{ leafCount(data) }}</span>
+            </span>
+          </el-tree>
+        </div>
+      </div>
+    </template>
 
     <video-monitor
       :visible.sync="monitorVisible"
@@ -53,7 +73,7 @@
 <script>
 import titleBox from '@/components/titleBox'
 import VideoMonitor from '@/components/videoMonitor/index.vue'
-import { listVideoCameras } from '@/mock/data/videoMonitor'
+import { DEMO_VIDEO_TREE, listVideoCameras } from '@/mock/data/videoMonitor'
 
 export default {
   name: 'D8001',
@@ -64,6 +84,13 @@ export default {
   data() {
     return {
       search: '',
+      groupMode: 'basin',
+      groupModes: [
+        { value: 'basin', label: '按流域', icon: 'el-icon-map-location' },
+        { value: 'river', label: '按河流', icon: 'el-icon-share' },
+        { value: 'region', label: '按行政区', icon: 'el-icon-office-building' }
+      ],
+      treeProps: { children: 'children', label: 'label' },
       list: listVideoCameras(),
       monitorVisible: false,
       focusId: '',
@@ -73,10 +100,44 @@ export default {
     }
   },
   computed: {
-    filteredList() {
-      const q = (this.search || '').trim().toLowerCase()
-      if (!q) return this.list
-      return this.list.filter((i) => String(i.stnm || '').toLowerCase().includes(q))
+    onlineCount() {
+      return this.list.filter(i => i.online).length
+    },
+    offlineCount() {
+      return this.list.length - this.onlineCount
+    },
+    treeData() {
+      if (this.groupMode === 'basin') return DEMO_VIDEO_TREE
+      const field = this.groupMode === 'river' ? 'river' : 'region'
+      const groups = new Map()
+      this.list.forEach((cam) => {
+        const key = cam[field] || '未分组'
+        if (!groups.has(key)) {
+          groups.set(key, {
+            id: `${this.groupMode}_${key}`,
+            label: key,
+            children: []
+          })
+        }
+        groups.get(key).children.push({
+          ...cam,
+          id: cam.id,
+          label: cam.stnm || cam.label
+        })
+      })
+      return Array.from(groups.values())
+    }
+  },
+  watch: {
+    search(val) {
+      this.$nextTick(() => {
+        if (this.$refs.tree) this.$refs.tree.filter(val)
+      })
+    },
+    groupMode() {
+      this.$nextTick(() => {
+        if (this.$refs.tree && this.search) this.$refs.tree.filter(this.search)
+      })
     }
   },
   mounted() {
@@ -93,8 +154,28 @@ export default {
       this.focusId = id || ''
       this.monitorVisible = true
     },
-    onRowClick(row) {
-      this.focusOnMap(row)
+    onNodeClick(data) {
+      if (!data || !data.stcd) return
+      this.focusOnMap(data)
+    },
+    onNodeDblClick(data) {
+      if (!data || !data.stcd) return
+      this.openMonitor(data.id)
+    },
+    filterNode(value, data) {
+      if (!value) return true
+      const q = String(value).toLowerCase()
+      if (String(data.label || '').toLowerCase().includes(q)) return true
+      if (String(data.stcd || '').toLowerCase().includes(q)) return true
+      if (Array.isArray(data.children) && data.children.length) {
+        return data.children.some(child => this.filterNode(value, child))
+      }
+      return false
+    },
+    leafCount(node) {
+      if (!node) return 0
+      if (node.stcd) return 1
+      return (node.children || []).reduce((sum, child) => sum + this.leafCount(child), 0)
     },
     focusOnMap(row) {
       if (!window.map || !window.L || row.lat == null || row.lng == null) return
@@ -104,7 +185,6 @@ export default {
       this.openMapBubble(row, latlng)
     },
     buildBubbleHtml(cam) {
-      const status = cam.online ? '在线' : '离线'
       const statusCls = cam.online ? 'on' : 'off'
       const body = cam.online
         ? `<div class="video-bubble-live"><i>▶</i><span>实时预览</span></div>`
@@ -113,7 +193,7 @@ export default {
         <div class="video-map-bubble">
           <div class="hd">
             <strong>${cam.stnm || cam.label || ''}</strong>
-            <em class="${statusCls}">${status}</em>
+            <em class="${statusCls}">${cam.online ? '在线' : '离线'}</em>
           </div>
           <div class="bd">${body}</div>
           <div class="ft">${cam.stcd || ''} · ${cam.ptz ? '支持云台' : '固定镜头'}</div>
@@ -200,80 +280,134 @@ export default {
 </script>
 
 <style type="text/scss" lang="scss" scoped>
-.wrap {
-  height: 100%;
+.video-toolbar {
+  flex: 0 0 auto;
   display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-}
-.body {
-  flex: 1;
-  min-height: 0;
-  padding: 0 8px 8px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.toolbar {
-  display: flex;
+  align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
-  flex: 0 0 auto;
-  min-width: 0;
-}
-.toolbar ::v-deep .el-input {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.btn-monitor {
-  appearance: none;
-  flex: 0 0 auto;
-  border: 1px solid rgba(0, 255, 246, 0.45);
-  background: rgba(0, 255, 246, 0.12);
-  color: #67e8f9;
-  border-radius: 4px;
-  padding: 0 10px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  &:hover {
-    color: #fff;
-    background: rgba(0, 255, 246, 0.22);
+  padding: 0 0 4px;
+  box-sizing: border-box;
+
+  ::v-deep .el-input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  ::v-deep .el-input__inner {
+    height: 30px;
+    line-height: 30px;
+    font-size: 13px;
+  }
+
+  ::v-deep .el-input__icon {
+    line-height: 30px;
   }
 }
-.table-box {
-  flex: 1;
+
+.video-tree-wrap {
+  flex: 1 1 auto;
   min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 2px;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 246, 0.3);
+    border-radius: 3px;
+  }
+}
+
+.video-tree {
+  background: transparent;
+  color: #cfefff;
+
+  ::v-deep .el-tree-node__content {
+    height: 30px;
+    border-radius: 4px;
+    padding-right: 6px;
+  }
+
+  ::v-deep .el-tree-node__content:hover {
+    background: rgba(0, 255, 246, 0.1);
+  }
+
+  ::v-deep .el-tree-node:focus > .el-tree-node__content {
+    background: rgba(0, 255, 246, 0.08);
+  }
+
+  ::v-deep .el-tree-node.is-current > .el-tree-node__content {
+    background: rgba(0, 255, 246, 0.16);
+    color: #fff;
+  }
+
+  ::v-deep .el-tree-node__expand-icon {
+    color: rgba(0, 255, 246, 0.75);
+    font-size: 12px;
+    padding: 4px;
+  }
+
+  ::v-deep .el-tree-node__expand-icon.is-leaf {
+    color: transparent;
+  }
+}
+
+.tree-node {
+  flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 30px;
+
+  .node-icon {
+    flex: 0 0 auto;
+    font-size: 13px;
+    color: rgba(0, 255, 246, 0.8);
+
+    &.folder {
+      color: #fbbf24;
+    }
+  }
+
+  .name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .status {
+    flex: 0 0 auto;
+    font-style: normal;
+    font-size: 10px;
+    line-height: 16px;
+    padding: 0 5px;
+    border-radius: 3px;
+
+    &.on {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    &.off {
+      color: #94a3b8;
+      background: rgba(148, 163, 184, 0.16);
+    }
+  }
+
+  .tree-count {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: rgba(210, 255, 252, 0.55);
+    font-family: Consolas, Monaco, monospace;
+  }
 }
-.table-box ::v-deep .el-table {
-  width: 100% !important;
-}
-.table-box ::v-deep .el-table__header-wrapper,
-.table-box ::v-deep .el-table__body-wrapper {
-  overflow-x: hidden !important;
-}
-.table-box ::v-deep .el-table__body,
-.table-box ::v-deep .el-table__header {
-  width: 100% !important;
-  table-layout: fixed !important;
-}
-.dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  margin-right: 4px;
-  vertical-align: middle;
-  &.on { background: #34d399; }
-  &.off { background: #64748b; }
-}
-.c-on { color: #34d399; }
-.c-off { color: #94a3b8; }
 </style>
 
 <style type="text/scss" lang="scss">

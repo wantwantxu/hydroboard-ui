@@ -1,0 +1,287 @@
+/* =========================================================================
+   统一右侧面板布局：所有右侧弹窗共用同一套宽高、内边距与标题间距
+   ========================================================================= */
+.hb-panel,
+.hb-panel.wrap.bg-com {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 12px;
+}
+
+.hb-panel {
+  > .title-box {
+    flex: 0 0 auto;
+    margin-bottom: 10px;
+  }
+
+  > .el-form,
+  .hb-form {
+    flex: 0 0 auto;
+    padding: 0 0 6px;
+    box-sizing: border-box;
+
+    .el-form-item {
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+
+    .el-form-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .el-form-item__label {
+      float: none;
+      flex-shrink: 0;
+      height: 30px;
+      line-height: 30px;
+      padding-right: 8px;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .el-form-item__content {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin-left: 0 !important;
+      line-height: 30px;
+    }
+
+    .el-input__inner {
+      height: 30px;
+      line-height: 30px;
+      padding: 0 8px;
+      box-sizing: border-box;
+      font-size: 13px;
+    }
+
+    .el-input__icon {
+      line-height: 30px;
+    }
+
+    .el-select {
+      width: 100%;
+    }
+
+    .el-range-editor.el-input__inner {
+      height: 30px;
+      line-height: 24px;
+      padding: 2px 8px;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .el-range-editor .el-range-input {
+      height: 24px;
+      line-height: 24px;
+      font-size: 13px;
+    }
+
+    .el-range-editor .el-range-separator {
+      height: 24px;
+      line-height: 24px;
+      padding: 0 4px;
+      font-size: 13px;
+    }
+
+    .el-range-editor .el-range__icon,
+    .el-range-editor .el-range__close-icon {
+      height: 24px;
+      line-height: 24px;
+    }
+
+    .el-date-editor.el-input {
+      width: 100%;
+    }
+  }
+
+  .hb-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .hb-table {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+
+    > .el-table {
+      height: 100% !important;
+      width: 100% !important;
+    }
+  }
+
+  .el-table {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+  }
+
+  .el-tab-pane > .warp,
+  .hb-body > .warp {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  .el-table__body-wrapper {
+    overflow-x: hidden !important;
+  }
+
+  .hb-action-btn {
+    appearance: none;
+    width: 100%;
+    height: 30px;
+    border: 1px solid rgba(0, 255, 246, 0.5);
+    border-radius: 4px;
+    background: rgba(0, 255, 246, 0.12);
+    color: #00fff6;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+    &:hover {
+      background: rgba(0, 255, 246, 0.22);
+      border-color: #00fff6;
+      color: #fff;
+    }
+  }
+
+  .hb-icon-btn {
+    appearance: none;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid rgba(0, 255, 246, 0.45);
+    border-radius: 4px;
+    background: rgba(0, 255, 246, 0.12);
+    color: #00fff6;
+    font-size: 15px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+    &:hover {
+      background: rgba(0, 255, 246, 0.24);
+      border-color: #00fff6;
+      color: #fff;
+    }
+  }
+
+  .hb-seg-tabs {
+    flex: 0 0 auto;
+    display: flex;
+    margin: 0 0 8px;
+    background: rgba(0, 255, 246, 0.15);
+    border-radius: 3px 3px 0 0;
+    overflow: hidden;
+
+    button {
+      flex: 1 1 0;
+      min-width: 0;
+      appearance: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: rgba(0, 255, 246, 0.75);
+      font-size: 12px;
+      padding: 7px 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.2s ease, color 0.2s ease;
+
+      i {
+        font-size: 13px;
+      }
+
+      &:hover {
+        color: #fff;
+      }
+
+      &.active {
+        color: #00fff6;
+        font-weight: 700;
+        background: rgba(0, 255, 246, 0.12);
+        border-bottom-color: #00fff6;
+      }
+    }
+  }
+
+  .hb-summary {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 0 6px;
+    font-size: 12px;
+    color: rgba(210, 255, 252, 0.72);
+
+    strong {
+      color: #00fff6;
+      font-family: Consolas, Monaco, monospace;
+    }
+
+    .ok {
+      color: #34d399;
+    }
+
+    .off {
+      color: #94a3b8;
+    }
+  }
+}
+
+/* 右侧面板收起态：与测量工具条同高对齐，标题垂直居中且完整显示 */
+.wrapper .area-right.min > div {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.wrapper .area-right.min .title-box {
+  height: 100%;
+  margin-bottom: 0;
+  padding: 0 38px 0 2px;
+
+  h2 {
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* 紧凑型数据表格（与雨情/水情表格视觉一致，列更多时字号略收紧） */
+.hb-compact-table {
+  font-size: 13px !important;
+
+  .cell {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+}

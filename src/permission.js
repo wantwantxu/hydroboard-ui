@@ -1,4 +1,5 @@
 import router from './router'
+import store from './store'
 import appService from '@/store/services/appService'
 import { getToken } from '@/utils/token'
 
@@ -17,15 +18,18 @@ router.beforeEach(async (to, from, next) => {
     if (getToken() && await appService.initializeAuth()) {
       return next(appService.getFirstMenuPath())
     }
+    store.dispatch('auth/completeAuth', false)
     return next()
   }
 
   if (!getToken()) {
+    store.dispatch('auth/completeAuth', false)
     return next({ path: '/login', query: { redirect: to.fullPath } })
   }
 
   const authenticated = await appService.initializeAuth()
   if (!authenticated) {
+    store.dispatch('auth/completeAuth', false)
     return next({ path: '/login', query: { redirect: to.fullPath } })
   }
 

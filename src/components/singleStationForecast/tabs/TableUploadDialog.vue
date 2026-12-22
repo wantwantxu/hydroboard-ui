@@ -10,12 +10,12 @@
   >
     <div class="toolbar">
       <el-upload :auto-upload="false" action="#" :http-request="onImport" :show-file-list="false">
-        <el-button size="small" type="primary">导入 Excel</el-button>
+        <el-button size="mini" type="primary">导入 Excel</el-button>
       </el-upload>
-      <el-button size="small" @click="onExport">导出 Excel</el-button>
-      <el-button size="small" type="success" plain @click="fillDemo">填充演示数据</el-button>
+      <el-button size="mini" @click="onExport">导出 Excel</el-button>
+      <el-button size="mini" type="success" plain @click="fillDemo">填充演示数据</el-button>
     </div>
-    <el-table :data="rows" size="small" height="320" stripe style="width:100%;margin-top:10px">
+    <el-table :data="rows" size="mini" height="320" stripe style="width:100%;margin-top:10px">
       <el-table-column
         v-for="col in columns"
         :key="col.prop"
@@ -26,8 +26,8 @@
       />
     </el-table>
     <span slot="footer">
-      <el-button size="small" @click="dialogVisible = false">关闭</el-button>
-      <el-button type="primary" size="small" @click="onSave">保存</el-button>
+      <el-button size="mini" @click="dialogVisible = false">关闭</el-button>
+      <el-button type="primary" size="mini" @click="onSave">保存</el-button>
     </span>
   </el-dialog>
 </template>

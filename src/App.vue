@@ -1,6 +1,10 @@
 <template>
   <div class="wrapper">
-    <login-page v-if="!authCompleted || !authSuccess" />
+    <div v-if="!authCompleted" class="app-boot">
+      <i class="el-icon-loading boot-spinner"></i>
+      <span class="boot-text">加载中…</span>
+    </div>
+    <login-page v-else-if="!authSuccess" />
     <template v-else>
       <keep-alive>
         <map-area/>
@@ -26,18 +30,32 @@ import { mapState } from 'vuex'
         'authCompleted',
         'authSuccess'
       ])
-    },
-    data() {
-      return {
-      }
-    },
-    created() {
-      console.log('初始化app', this.authSuccess)
-      console.log('初始化app', this.authSuccess)
     }
   }
 
 </script>
 
 <style type="text/scss" lang="scss" scoped>
+.app-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #f5f7fa;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.boot-spinner {
+  font-size: 28px;
+  color: #2563eb;
+}
+
+.boot-text {
+  letter-spacing: 0.04em;
+}
 </style>

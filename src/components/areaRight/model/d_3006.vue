@@ -1,7 +1,7 @@
 <template>
-  <div class="wrap" :class="{'bg-com':!isMin}">
+  <div class="wrap hb-panel" :class="{'bg-com':!isMin}">
     <title-box title="日常维护" second isVariable @change="toggle"/>
-    <el-form :model="formData" >
+    <el-form class="hb-form" :model="formData" >
       <el-form-item label="筛选" label-width="3rem">
         <el-input v-model="search" clearable @input="handleSearch" placeholder="请输入名称" />
       </el-form-item>
@@ -12,9 +12,9 @@
         </div>
       </el-form-item>
     </el-form>
-    <ul style="height: 435px;" v-if="!isMin">
+    <div class="hb-body" v-if="!isMin">
        <daily-maintenance  ref="allStationRef"></daily-maintenance>
-    </ul>
+    </div>
   </div>
 </template>
 

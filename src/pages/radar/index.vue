@@ -192,7 +192,6 @@
 
 <style type="text/scss" lang="scss" scoped>
 .warn-dispatch-page {
-  --panel-bg: rgba(1, 16, 30, 0.92);
   --panel-gap: 0;
   --panel-top: var(--header-h, 5rem);
   --warn-left-w: min(26.25rem, 28vw);

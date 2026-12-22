@@ -6,13 +6,10 @@
       class="title-arrow"
       type="button"
       :title="open ? '展开面板' : '收起面板'"
+      :tabindex="open ? 0 : -1"
       @click.stop="change"
     >
-      <svg class="title-arrow__icon" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="3.5" y="4.5" width="17" height="15" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6" />
-        <path d="M15 4.5v15" fill="none" stroke="currentColor" stroke-width="1.6" />
-        <path d="M7.2 9.1L10.4 12l-3.2 2.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
+      <i class="el-icon-arrow-right"></i>
     </button>
   </div>
 </template>
@@ -41,7 +38,7 @@ export default {
         return false
       }
     },
-    
+
     collapsed: {
       type: Boolean,
       default: undefined
@@ -63,7 +60,6 @@ export default {
     }
   },
   created() {
-
     if (typeof this.getAreaPanelMin === 'function' && typeof this.collapsed !== 'boolean') {
       this.$watch(
         () => this.getAreaPanelMin(),
@@ -86,63 +82,30 @@ export default {
 
 <style type="text/scss" lang="scss" scoped>
 .title-box {
-  text-align: center;
   position: relative;
   width: 100%;
+  height: 40px;
   box-sizing: border-box;
-  padding-right: 2.75rem;
+  padding: 0 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-  .title-arrow {
-    position: absolute;
-    right: 0.4rem;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 1.75rem;
-    height: 1.75rem;
-    box-sizing: border-box;
-    flex-shrink: 0;
+  h2 {
+    margin: 0;
     padding: 0;
-    text-align: center;
-    border: 1px solid rgba(0, 255, 246, 0.55);
-    border-radius: 8px;
-    background: rgba(0, 24, 38, 0.88);
-    color: #00fff6;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 5;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
-    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-
-    &__icon {
-      width: 1.05rem;
-      height: 1.05rem;
-      display: block;
-      flex-shrink: 0;
-      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    &:hover {
-      border-color: #00fff6;
-      background: rgba(0, 255, 246, 0.16);
-      color: #ffffff;
-    }
-  }
-
-  &.open {
-    h2 {
-      &:before,
-      &:after {
-        display: none;
-      }
-    }
-
-    .title-arrow {
-      .title-arrow__icon {
-        transform: rotate(180deg);
-      }
-    }
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 1.125rem;
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #fff;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
   }
 
   &.second {
@@ -151,17 +114,42 @@ export default {
     }
   }
 
-  h2 {
-    padding: 0.625rem 2.5rem 0.625rem 1.5rem;
-    line-height: 1.5625rem;
-    font-size: 1.375rem;
-    color: #fff;
-    display: inline-block;
-    vertical-align: top;
-    border: 1px solid rgba(0, 255, 255, 0.15);
-    border-radius: 6px;
-    position: relative;
-    margin: 0;
+  .title-arrow {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid rgba(0, 255, 246, 0.35);
+    border-radius: 50%;
+    background: rgba(0, 255, 246, 0.08);
+    color: rgba(0, 255, 246, 0.85);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    outline: none;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+    i {
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    &:hover {
+      background: rgba(0, 255, 246, 0.22);
+      border-color: #00fff6;
+      color: #fff;
+    }
+  }
+
+  &.open {
+    .title-arrow i {
+      transform: rotate(180deg);
+    }
   }
 }
 </style>

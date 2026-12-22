@@ -3,11 +3,6 @@
     <div class="ck-card-h">
       <strong>发送通知</strong>
       <div class="ck-chips">
-        <em class="ck-chip" :class="pending ? 'c-red' : 'c-ok'"
-            :title="pending ? `待通知 ${pending} 条 · 点击查看` : '无待通知报警'"
-            @click.stop="openTop('未确认')">
-          <i></i>待通知 {{ pending }}
-        </em>
         <button class="ck-card-close" title="隐藏卡片（顶栏齿轮配置可恢复）" @click.stop="$emit('close')">
           <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>

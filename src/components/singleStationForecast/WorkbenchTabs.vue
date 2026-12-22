@@ -30,8 +30,8 @@ export default {
 .workbench-tabs {
   flex: 0 0 auto;
   background: #fff;
-  border-bottom: 1px solid #e2e8f0;
-  padding: 0 16px;
+  border-bottom: 1px solid #d5e2ee;
+  padding: 0 12px;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -46,31 +46,31 @@ export default {
 .tabs-inner {
   display: flex;
   flex-wrap: nowrap;
-  gap: 4px;
+  gap: 2px;
   width: max-content;
 }
 
 .tab-btn {
   appearance: none;
   border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: #475569;
   font-size: 13px;
   font-weight: 500;
   line-height: 1;
-  height: 44px;
-  padding: 0 16px;
+  height: 36px;
+  padding: 0 12px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex: 0 0 auto;
   white-space: nowrap;
-  border-bottom: 2.5px solid transparent;
   transition: color 0.15s ease, background 0.15s ease;
 
   i {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   &:hover {
@@ -80,7 +80,6 @@ export default {
   &.active {
     color: #0284c7;
     font-weight: 700;
-    background: #f0f9ff;
     border-bottom-color: #0284c7;
   }
 }

@@ -38,27 +38,27 @@
 
         <div class="scenario-bar">
           <label>上游站
-            <el-select v-model="state.upstreamStcd" size="mini" clearable placeholder="上下游模型必选" class="scenario-input">
+            <el-select v-model="state.upstreamStcd" size="mini" clearable placeholder="上下游模型必选" class="scenario-input" popper-class="hydro-light-select">
               <el-option v-for="item in basinOptions" :key="item.id" :label="item.name" :value="item.id" />
             </el-select>
           </label>
           <label>面积(km²)
-            <el-input-number v-model="state.area" :min="0.01" :precision="2" size="mini" class="area-input" />
+            <el-input-number v-model="state.area" :min="0.01" :precision="2" size="mini" controls-position="right" class="num-input" />
           </label>
           <label>起报时间
             <el-date-picker v-model="scenario.startTime" type="datetime" size="mini" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" class="scenario-input" />
           </label>
           <label>时长(h)
-            <el-input-number v-model="scenario.hours" :min="1" :max="720" size="mini" class="hours-input" />
+            <el-input-number v-model="scenario.hours" :min="1" :max="720" size="mini" controls-position="right" class="num-input" />
           </label>
           <label>种子
-            <el-input-number v-model="scenario.seed" size="mini" class="hours-input" />
+            <el-input-number v-model="scenario.seed" size="mini" controls-position="right" class="num-input" />
           </label>
           <label>总雨量(mm)
-            <el-input-number v-model="scenario.totalRainfall" :min="0" size="mini" class="hours-input" />
+            <el-input-number v-model="scenario.totalRainfall" :min="0" size="mini" controls-position="right" class="num-input" />
           </label>
           <label>数据库情景
-            <el-select v-model="state.scenarioId" size="mini" clearable placeholder="生成并入库" class="scenario-input" @change="onScenarioChange">
+            <el-select v-model="state.scenarioId" size="mini" clearable placeholder="生成并入库" class="scenario-input" popper-class="hydro-light-select" @change="onScenarioChange">
               <el-option v-for="item in state.scenarios" :key="item.id" :label="`${item.scenarioName} / ${item.source}`" :value="item.id" />
             </el-select>
           </label>
@@ -100,6 +100,7 @@
 
           <result-tab
             v-show="activeTab === 'forecast'"
+            :active="activeTab === 'forecast'"
             :payload="state.forecastPayload"
             :model-key="state.modelKey"
             :title="forecastTitle"
@@ -107,6 +108,7 @@
 
           <compare-tab
             v-show="activeTab === 'comparison'"
+            :active="activeTab === 'comparison'"
             :event-id="state.compareEventId"
             :events="state.events"
             @event-change="state.compareEventId = $event"
@@ -539,34 +541,51 @@ export default {
 .single-forecast-page {
   --panel-gap: 0;
   --panel-top: var(--header-h, 5rem);
-  background: #f1f5f9;
+  --wb-ink: #0f172a;
+  --wb-muted: #64748b;
+  --wb-line: #d5e2ee;
+  --wb-accent: #0284c7;
+  --wb-canvas: #e7eef5;
+  background: var(--wb-canvas);
   color: #334155;
   font-family: Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
 .scenario-bar {
+  flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
-  padding: 10px 20px;
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
+  gap: 6px 12px;
+  padding: 8px 14px;
+  background: #f7fafc;
+  border-bottom: 1px solid var(--wb-line);
   color: #475569;
   font-size: 12px;
 
-  label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
 }
-.scenario-input { width: 190px; }
-.area-input, .hours-input { width: 96px; }
+
+.scenario-input { width: 168px; }
+.num-input { width: 108px; }
+
 .scenario-btn {
+  appearance: none;
+  height: 28px;
   border: 1px solid #7dd3fc;
-  border-radius: 6px;
+  border-radius: 4px;
   background: #f0f9ff;
   color: #0369a1;
-  padding: 6px 10px;
+  padding: 0 10px;
   font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
+  &:hover:not(:disabled) { background: #e0f2fe; }
   &:disabled { opacity: .5; cursor: not-allowed; }
 }
 
@@ -594,12 +613,16 @@ export default {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: #f1f5f9;
+  background:
+    radial-gradient(900px 280px at 0 0, rgba(14, 165, 233, 0.08), transparent 58%),
+    linear-gradient(180deg, #edf3f8 0%, #e6eef5 100%);
 }
 
 .workbench-main.pa-main {
-  overflow: auto;
-  padding: 4px 0 16px;
+  overflow: hidden;
+  padding: 0;
+  min-height: 0;
+  height: 100%;
 }
 
 .tab-body {
@@ -608,10 +631,8 @@ export default {
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  padding: 16px 20px;
+  padding: 10px 12px 16px;
   width: 100%;
-  max-width: 1640px;
-  margin: 0 auto;
   box-sizing: border-box;
 }
 

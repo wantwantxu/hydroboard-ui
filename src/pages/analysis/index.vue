@@ -3,7 +3,8 @@
     <header-area/>
 
     <div class="workbench">
-      <aside class="workbench-aside">
+      <aside class="workbench-aside model-sidebar">
+        <div class="block-head">统计分析</div>
         <div class="cat-tree">
           <div v-for="cat in categories" :key="cat.key" class="cat-node">
             <button
@@ -42,8 +43,7 @@
 
       <main class="workbench-main">
         <div class="scheme-bar">
-          <div class="field">
-            <span class="label">测站</span>
+          <label class="inline-field">测站
             <el-select
               v-model="selectedStcds"
               size="mini"
@@ -52,7 +52,8 @@
               filterable
               clearable
               placeholder="全部测站（可多选）"
-              style="width: 216px"
+              popper-class="hydro-light-select"
+              class="station-select"
               @change="onStationChange"
             >
               <el-option
@@ -62,47 +63,42 @@
                 :value="s.stcd"
               />
             </el-select>
-          </div>
-          <div v-if="isHistoryTab" class="field">
-            <span class="label">统计要素</span>
-            <el-select v-model="form.element" size="mini" style="width: 92px" @change="loadAll">
+          </label>
+          <label v-if="isHistoryTab" class="inline-field">统计要素
+            <el-select v-model="form.element" size="mini" popper-class="hydro-light-select" class="short-select" @change="loadAll">
               <el-option v-for="item in elementOptions" :key="item.value" :label="item.label" :value="item.value"/>
             </el-select>
-          </div>
-          <div v-if="isHistoryTab" class="field">
-            <span class="label">统计时段</span>
-            <el-select v-model="form.scale" size="mini" style="width: 96px" @change="loadAll">
+          </label>
+          <label v-if="isHistoryTab" class="inline-field">统计时段
+            <el-select v-model="form.scale" size="mini" popper-class="hydro-light-select" class="short-select" @change="loadAll">
               <el-option v-for="item in scaleOptions" :key="item.value" :label="item.label" :value="item.value"/>
             </el-select>
-          </div>
-          <div v-if="!isCompareTab" class="field">
-            <span class="label">统计维度</span>
-            <el-select v-model="form.dim" size="mini" style="width: 96px" @change="onDimChange">
+          </label>
+          <label v-if="!isCompareTab" class="inline-field">统计维度
+            <el-select v-model="form.dim" size="mini" popper-class="hydro-light-select" class="short-select" @change="onDimChange">
               <el-option v-for="item in dimOptions" :key="item.value" :label="item.label" :value="item.value"/>
             </el-select>
-          </div>
-          <div v-if="!isCompareTab" class="field">
-            <span class="label">分区对象</span>
-            <el-select v-model="form.group" size="mini" clearable placeholder="全部" style="width: 118px" @change="loadAll">
+          </label>
+          <label v-if="!isCompareTab" class="inline-field">分区对象
+            <el-select v-model="form.group" size="mini" clearable placeholder="全部" popper-class="hydro-light-select" class="group-select" @change="loadAll">
               <el-option v-for="item in groupOptions" :key="item.code" :label="item.name" :value="item.name"/>
             </el-select>
-          </div>
-          <div v-if="isCompareTab" class="field">
-            <span class="label">对比站点</span>
+          </label>
+          <label v-if="isCompareTab" class="inline-field">对比站点
             <el-select
               v-model="form.stations"
               multiple
               collapse-tags
               size="mini"
-              style="width: 200px"
+              popper-class="hydro-light-select"
+              class="compare-select"
               placeholder="选择站点（最多5个）"
               @change="loadCompareData"
             >
               <el-option v-for="s in stationOptions" :key="s.stcd" :label="s.stnm" :value="s.stcd"/>
             </el-select>
-          </div>
-          <div class="field field-date">
-            <span class="label">{{ isCompareTab ? '分析时段' : '查询时段' }}</span>
+          </label>
+          <label class="inline-field">{{ isCompareTab ? '分析时段' : '查询时段' }}
             <el-date-picker
               v-model="dateRange"
               type="daterange"
@@ -114,10 +110,10 @@
               range-separator="至"
               start-placeholder="开始日期"
               end-placeholder="结束日期"
-              style="width: 214px"
+              class="date-range"
               @change="loadAll"
             />
-          </div>
+          </label>
           <div class="scheme-actions">
             <button type="button" class="btn-primary" @click="loadAll"><i class="el-icon-search"></i>查询</button>
             <button type="button" class="btn-ghost" @click="exportCsv"><i class="el-icon-download"></i>导出报表</button>
@@ -162,13 +158,16 @@
           ><i class="el-icon-arrow-right"></i></button>
         </div>
 
-        <div class="tab-body">
+        <div class="tab-body" :class="{ 'is-fill': isFillTableTab }">
           <!-- 单站统计（点击站点弹窗） -->
           <el-dialog
             title="单站统计分析"
             :visible.sync="stationDialogVisible"
             width="1180px"
-            top="6vh"
+            top="4vh"
+            append-to-body
+            :z-index="13000"
+            custom-class="hydro-light-dialog analysis-station-dialog"
             :destroy-on-close="true"
             @opened="onStationDialogOpened"
           >
@@ -377,11 +376,11 @@
           </section>
 
           <!-- 极值统计 -->
-          <section v-show="activeTab === 'extreme'" class="tab-panel">
-            <div class="hydro-card">
+          <section v-show="activeTab === 'extreme'" class="tab-panel fill-panel">
+            <div class="hydro-card fill-card">
               <h3 class="card-title"><span class="bar"></span>洪水特征值及最大时段降水量统计表 <small class="card-sub">极值出现时间以报表日期为准 ｜ 雨量单位 mm</small></h3>
-              <div class="table-scroll">
-                <el-table :data="extremeRows" size="mini" stripe border class="report-table" max-height="420">
+              <div class="table-fill">
+                <el-table :data="extremeRows" size="mini" stripe border class="report-table" :height="fillTableHeight">
                   <el-table-column type="index" label="序号" width="52" align="center"/>
                   <el-table-column prop="rvnm" label="河名" width="100" align="center"/>
                   <el-table-column prop="stnm" label="站名" min-width="110" align="center"/>
@@ -436,7 +435,7 @@
           </section>
 
           <!-- 统计报表：最新列表 / 超汛限校核 / 蓄水量 / 时段列表 / 均值 / 洪量 -->
-          <section v-show="isGenericReport" class="tab-panel">
+          <section v-show="isGenericReport" class="tab-panel fill-panel">
             <div class="summary-grid" :class="reportView.kpis.length === 6 ? 'six' : ''">
               <div v-for="(k, idx) in reportView.kpis" :key="idx" class="hydro-card metric-card">
                 <div class="s-label">{{ k.label }}</div>
@@ -445,13 +444,13 @@
               </div>
             </div>
 
-            <div class="hydro-card">
+            <div class="hydro-card fill-card">
               <h3 class="card-title">
                 <span class="bar"></span>{{ reportView.title }}
                 <small class="card-sub">{{ reportView.subtitle }}</small>
               </h3>
-              <div class="table-scroll">
-                <el-table :data="pagedReportRows" size="mini" stripe border class="report-table" max-height="420">
+              <div class="table-fill">
+                <el-table :data="pagedReportRows" size="mini" stripe border class="report-table" :height="fillTableHeight">
                   <el-table-column type="index" label="序号" width="52" align="center" :index="tableIndex"/>
                   <el-table-column
                     v-for="col in reportView.columns"
@@ -477,23 +476,19 @@
                   </el-table-column>
                 </el-table>
               </div>
-              <div v-if="reportView.rows.length" class="pagination-bar">
+              <p class="note-line">{{ reportView.tip }}</p>
+              <div class="pagination-bar">
                 <el-pagination
                   background
                   layout="total, sizes, prev, pager, next, jumper"
                   :current-page="pageCurrent"
-                  :page-sizes="[5, 10, 20, 50]"
+                  :page-sizes="[10, 20, 50, 100]"
                   :page-size="pageSize"
                   :total="reportView.rows.length"
                   @current-change="onPageChange"
                   @size-change="onPageSizeChange"
                 />
               </div>
-            </div>
-
-            <div class="hydro-card note-card">
-              <h3 class="card-title"><span class="bar"></span>统计口径说明</h3>
-              <p>{{ reportView.tip }}</p>
             </div>
           </section>
 
@@ -639,13 +634,13 @@ const MENU_ITEMS = {
   fsltd: { key: 'fsltd', label: '超汛限校核', icon: 'el-icon-warning-outline' },
   storage: { key: 'storage', label: '蓄水量查询', icon: 'el-icon-s-marketing' },
   dayAvg: { key: 'dayAvg', label: '日均值查询', icon: 'el-icon-date' },
-  tenDayAvg: { key: 'tenDayAvg', label: '旬均值查询', icon: 'el-icon-calendar' },
-  monthAvg: { key: 'monthAvg', label: '月均值查询', icon: 'el-icon-s-calendar' },
+  tenDayAvg: { key: 'tenDayAvg', label: '旬均值查询', icon: 'el-icon-date' },
+  monthAvg: { key: 'monthAvg', label: '月均值查询', icon: 'el-icon-s-order' },
   flood: { key: 'flood', label: '洪量统计', icon: 'el-icon-s-flag' },
   multi: { key: 'multi', label: '多站统计报表', icon: 'el-icon-s-data' },
   group: { key: 'group', label: '分区统计', icon: 'el-icon-s-grid' },
   extreme: { key: 'extreme', label: '极值统计', icon: 'el-icon-trophy' },
-  hourly: { key: 'hourly', label: '分小时统计', icon: 'el-icon-clock' },
+  hourly: { key: 'hourly', label: '分小时统计', icon: 'el-icon-timer' },
   compareZQ: { key: 'compareZQ', label: '水位流量对比分析', icon: 'el-icon-data-line' },
   compareRain: { key: 'compareRain', label: '降雨量历史对比分析', icon: 'el-icon-s-data' }
 }
@@ -698,7 +693,8 @@ export default {
       selectedStcd: '',
       selectedStcds: [],
       pageCurrent: 1,
-      pageSize: 5,
+      pageSize: 20,
+      fillTableHeight: 360,
       stationDialogVisible: false,
       elementOptions: ELEMENT_OPTIONS,
       scaleOptions: SCALE_OPTIONS,
@@ -746,6 +742,7 @@ export default {
     isCompareTab() { return this.activeTab === 'compareZQ' || this.activeTab === 'compareRain' },
     isHistoryTab() { return ['group', 'extreme', 'hourly'].indexOf(this.activeTab) >= 0 },
     isGenericReport() { return GENERIC_REPORT_KEYS.indexOf(this.activeTab) >= 0 },
+    isFillTableTab() { return this.isGenericReport || this.activeTab === 'extreme' },
     stationOptions() { return this.realtimeRows.map((s) => ({ stcd: s.stcd, stnm: s.stnm })) },
     avgRows() {
       if (this.activeTab === 'tenDayAvg') return this.tenDayAvgRows
@@ -1038,6 +1035,12 @@ export default {
   watch: {
     tabs() {
       this.$nextTick(() => this.updateTabArrows())
+    },
+    activeTab() {
+      this.updateFillTableHeight()
+    },
+    isFillTableTab() {
+      this.updateFillTableHeight()
     }
   },
   mounted() {
@@ -1056,11 +1059,16 @@ export default {
     this.loadAll()
     window.addEventListener('resize', this.resizeCharts)
     window.addEventListener('resize', this.updateTabArrows)
-    this.$nextTick(() => this.updateTabArrows())
+    window.addEventListener('resize', this.updateFillTableHeight)
+    this.$nextTick(() => {
+      this.updateTabArrows()
+      this.updateFillTableHeight()
+    })
   },
   beforeDestroy() {
     window.removeEventListener('resize', this.resizeCharts)
     window.removeEventListener('resize', this.updateTabArrows)
+    window.removeEventListener('resize', this.updateFillTableHeight)
     Object.keys(this.charts).forEach((key) => {
       if (this.charts[key]) this.charts[key].dispose()
     })
@@ -1071,6 +1079,27 @@ export default {
       if (!el) return
       this.tabCanLeft = el.scrollLeft > 1
       this.tabCanRight = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+    },
+    updateFillTableHeight() {
+      if (!this.isFillTableTab) return
+      this.$nextTick(() => {
+        const wraps = this.$el.querySelectorAll('.fill-panel .table-fill')
+        let wrap = null
+        for (let i = 0; i < wraps.length; i++) {
+          if (wraps[i].offsetParent !== null && wraps[i].clientHeight > 0) {
+            wrap = wraps[i]
+            break
+          }
+        }
+        if (!wrap) return
+        const next = Math.max(160, Math.floor(wrap.clientHeight))
+        if (next !== this.fillTableHeight) this.fillTableHeight = next
+        this.$nextTick(() => {
+          const table = wrap.querySelector('.el-table')
+          const vm = table && table.__vue__
+          if (vm && vm.doLayout) vm.doLayout()
+        })
+      })
     },
     scrollTabs(dir) {
       const el = this.$refs.tabsScrollRef
@@ -1179,6 +1208,7 @@ export default {
       }
       this.$nextTick(() => {
         this.resizeCharts()
+        this.updateFillTableHeight()
         if (key === 'multi') { this.drawMultiChart(); this.drawMultiWarnChart() }
         if (key === 'group') { this.drawGroupChart(); this.drawMiniHourlyChart() }
         if (key === 'hourly') this.drawHourlyChart()
@@ -1228,7 +1258,8 @@ export default {
 
       Api.listHydroStatExtreme(params).then((res) => {
         this.extremeRows = (res && (res.result || res.data)) || []
-      }).catch(() => { this.extremeRows = [] })
+        this.updateFillTableHeight()
+      }).catch(() => { this.extremeRows = []; this.updateFillTableHeight() })
 
       Api.listHydroStatHourly(params).then((res) => {
         this.hourlyRows = (res && (res.result || res.data)) || []
@@ -1264,7 +1295,8 @@ export default {
 
       Api.listHydroFloodVolume(params).then((res) => {
         this.floodRows = (res && (res.result || res.data)) || []
-      }).catch(() => { this.floodRows = [] })
+        this.updateFillTableHeight()
+      }).catch(() => { this.floodRows = []; this.updateFillTableHeight() })
     },
     loadCompareData() {
       const params = this.queryParams({ stcds: this.form.stations.join(',') })
@@ -1608,13 +1640,71 @@ export default {
 <style lang="scss">
 @import '@/components/singleStationForecast/hydro-html-theme.scss';
 @import '@/components/singleStationForecast/tabs/tab-common.scss';
+
+.analysis-station-dialog {
+  .station-dialog { display: flex; flex-direction: column; gap: 10px; }
+  .station-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 0;
+  }
+  .head-metrics { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: #64748b;
+    strong { color: #0f172a; font-family: Consolas, Monaco, monospace; font-size: 13px; margin-left: 4px; }
+  }
+  .summary-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 0; }
+  .metric-card { min-width: 0; }
+  .s-label { font-size: 12px; color: #64748b; }
+  .s-value {
+    margin-top: 4px; font-size: 20px; font-weight: 700; line-height: 1.3; color: #0f172a;
+    font-family: Consolas, Monaco, monospace; white-space: nowrap;
+    small { font-size: 12px; font-weight: 500; color: #64748b; font-family: inherit; }
+  }
+  .chart-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(240px, 4fr); gap: 10px; margin-bottom: 0; }
+  .chart-box { width: 100%; height: 240px; }
+  .card-title {
+    margin: 0; font-size: 13px; font-weight: 700; color: #0f172a;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .card-title .bar { width: 3px; height: 13px; border-radius: 1px; background: #0284c7; display: inline-block; }
+  .card-sub { margin: 0; font-size: 12px; color: #64748b; font-weight: 400; }
+  .hydro-card { background: #fff; border: 1px solid #d5e2ee; border-radius: 6px; padding: 10px 12px; }
+  .feature-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .feature-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 6px 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px;
+    font-size: 12px; color: #64748b;
+    strong { color: #0f172a; font-family: Consolas, Monaco, monospace; font-size: 13px; }
+  }
+  .type-pill, .badge {
+    display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 600;
+  }
+  .type-pill { background: #e0f2fe; color: #0369a1; }
+  .badge.danger { background: #fee2e2; color: #b91c1c; }
+  .badge.warn { background: #fef3c7; color: #b45309; }
+  .badge.ok { background: #dcfce7; color: #15803d; }
+  .table-scroll { width: 100%; overflow-x: auto; margin-top: 8px; }
+  .text-danger { color: #dc2626 !important; }
+  .text-warn { color: #d97706 !important; }
+  .text-sky { color: #0284c7 !important; }
+  .text-green { color: #059669 !important; }
+  .empty-tip { padding: 16px; text-align: center; color: #94a3b8; font-size: 12px; }
+}
+
+@media (max-width: 1400px) {
+  .analysis-station-dialog .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .analysis-station-dialog .chart-grid { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
 
 <style lang="scss" scoped>
 .analysis-page {
   --panel-gap: 0;
   --panel-top: var(--header-h, 5rem);
-  background: #f1f5f9;
+  --wb-ink: #0f172a;
+  --wb-muted: #64748b;
+  --wb-line: #d5e2ee;
+  --wb-accent: #0284c7;
+  --wb-canvas: #e7eef5;
+  background: var(--wb-canvas);
   color: #334155;
   font-family: Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
@@ -1632,51 +1722,72 @@ export default {
 }
 
 .workbench-aside {
+  --hydro-side-bg: #041224;
+  --hydro-side-text: #cbd5e1;
+  --hydro-side-text-active: #fff;
+  --hydro-side-text-strong: #e2e8f0;
+  --hydro-side-muted: #94a3b8;
+  --hydro-side-icon: #7dd3fc;
+  --hydro-side-icon-idle: #94a3b8;
+  --hydro-side-hover: rgba(14, 165, 233, 0.08);
+  --hydro-side-active-bg: linear-gradient(90deg, rgba(14, 165, 233, 0.28), rgba(14, 165, 233, 0.04));
+  --hydro-side-active-border: #38bdf8;
+  --hydro-side-scroll-thumb: rgba(56, 189, 248, 0.35);
+  --hydro-side-scroll-thumb-hover: rgba(56, 189, 248, 0.55);
   width: 15.5rem;
   flex: 0 0 15.5rem;
   min-width: 0;
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px 10px 10px;
+  padding: 0;
   box-sizing: border-box;
-  background: #041224;
-  color: #cbd5e1;
+  background: var(--hydro-side-bg);
+  color: var(--hydro-side-text);
   overflow: hidden;
+}
+
+.block-head {
+  flex: 0 0 auto;
+  padding: 10px 12px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
 }
 
 .view-btn {
   appearance: none; border: 0; border-left: 3px solid transparent;
-  background: transparent; color: #cbd5e1; cursor: pointer;
-  display: flex; align-items: center; gap: 9px;
-  padding: 8px 10px; border-radius: 4px; font-size: 12px; text-align: left;
+  background: transparent; color: var(--hydro-side-text); cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 0; font-size: 12px; font-weight: 600; text-align: left;
 
-  i { font-size: 14px; color: #7dd3fc; }
-  &:hover { background: rgba(14, 165, 233, 0.08); }
+  i { font-size: 13px; color: var(--hydro-side-icon); }
+  &:hover { background: var(--hydro-side-hover); }
   &.active {
-    background: linear-gradient(90deg, rgba(14, 165, 233, 0.28), rgba(14, 165, 233, 0.04));
-    border-left-color: #38bdf8; color: #fff; font-weight: 700;
+    background: var(--hydro-side-active-bg);
+    border-left-color: var(--hydro-side-active-border);
+    color: var(--hydro-side-text-active);
   }
 }
 
 .cat-tree {
-  flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px;
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 2px 0 8px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 255, 246, 0.5) transparent;
+  scrollbar-color: var(--hydro-side-scroll-thumb) transparent;
 
   &::-webkit-scrollbar { width: 5px; }
   &::-webkit-scrollbar-track { background: transparent; }
-  &::-webkit-scrollbar-thumb { background: rgba(0, 255, 246, 0.45); border-radius: 4px; }
-  &::-webkit-scrollbar-thumb:hover { background: rgba(0, 255, 246, 0.7); }
+  &::-webkit-scrollbar-thumb { background: var(--hydro-side-scroll-thumb); border-radius: 3px; }
+  &::-webkit-scrollbar-thumb:hover { background: var(--hydro-side-scroll-thumb-hover); }
 }
-.cat-node { margin-bottom: 10px; }
+.cat-node { margin-bottom: 2px; }
 .cat-btn {
-  width: 100%; min-height: 38px; font-size: 14px;
+  width: 100%; min-height: 32px;
   i:last-child { margin-left: auto; font-size: 12px; color: #64748b; }
 }
 .submenu-list {
-  padding: 6px 0 10px 14px;
+  padding: 2px 0 6px 10px;
   max-height: 1200px; overflow: hidden;
 }
 .submenu-enter-active, .submenu-leave-active {
@@ -1685,162 +1796,167 @@ export default {
 }
 .submenu-btn {
   appearance: none; border: 0; border-left: 2px solid transparent; background: transparent;
-  display: flex; align-items: center; gap: 9px; width: 100%; cursor: pointer;
-  padding: 8px 10px; margin-bottom: 3px; border-radius: 5px; font-size: 13px; color: #94a3b8; text-align: left;
+  display: flex; align-items: center; gap: 8px; width: 100%; cursor: pointer;
+  padding: 7px 10px; margin-bottom: 1px; border-radius: 0; font-size: 12px;
+  color: var(--hydro-side-muted); text-align: left;
 
-  i { font-size: 14px; color: #64748b; width: 15px; }
-  &:hover { background: rgba(14, 165, 233, 0.1); color: #e2e8f0; }
+  i { font-size: 13px; color: var(--hydro-side-icon-idle); width: 14px; }
+  &:hover { background: var(--hydro-side-hover); color: var(--hydro-side-text-strong); }
   &.active {
-    background: linear-gradient(90deg, rgba(14, 165, 233, 0.24), rgba(14, 165, 233, 0.03));
-    border-left-color: #38bdf8; color: #fff; font-weight: 700;
-    i { color: #7dd3fc; }
+    background: var(--hydro-side-active-bg);
+    border-left-color: var(--hydro-side-active-border);
+    color: var(--hydro-side-text-active); font-weight: 700;
+    i { color: var(--hydro-side-icon); }
   }
 }
 
-.workbench-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; background: #f1f5f9; }
+.workbench-main {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column;
+  background:
+    radial-gradient(900px 280px at 0 0, rgba(14, 165, 233, 0.08), transparent 58%),
+    linear-gradient(180deg, #edf3f8 0%, #e6eef5 100%);
+}
 
 .scheme-bar {
   flex: 0 0 auto;
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  padding: 10px 16px; background: #fff; border-bottom: 1px solid #e2e8f0;
+  display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap;
+  padding: 8px 14px; background: #f7fafc; border-bottom: 1px solid var(--wb-line);
+  color: #475569; font-size: 12px;
 }
-
-.field {
-  display: flex; align-items: center; gap: 6px;
-  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 4px 8px;
-
-  .label { color: #0369a1; font-size: 12px; font-weight: 600; white-space: nowrap; }
-  ::v-deep .el-input__inner { background: transparent; border: 0; font-weight: 600; font-size: 12px; }
-}
-.field-type { background: rgba(240, 249, 255, 0.8); border-color: rgba(186, 230, 253, 0.8); }
+.inline-field { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; white-space: nowrap; }
+.station-select { width: 216px; }
+.compare-select { width: 200px; }
+.short-select { width: 96px; }
+.group-select { width: 118px; }
+.date-range { width: 220px; }
 .scheme-actions { margin-left: auto; display: flex; gap: 8px; }
 
 .workbench-tabs {
-  flex: 0 0 auto; background: #fff; border-bottom: 1px solid #e2e8f0;
-  padding: 0 12px; display: flex; align-items: center; min-height: 45px;
+  flex: 0 0 auto; background: #fff; border-bottom: 1px solid var(--wb-line);
+  padding: 0 12px; display: flex; align-items: center; min-height: 36px;
 }
 .tabs-scroll {
   flex: 1 1 auto; min-width: 0; display: flex; align-items: center;
   overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 }
-.tabs-inner { display: flex; align-items: center; gap: 4px; width: max-content; }
+.tabs-inner { display: flex; align-items: center; gap: 2px; width: max-content; }
 .tab-scroll-arrow {
-  appearance: none; flex: 0 0 auto; width: 28px; height: 28px;
+  appearance: none; flex: 0 0 auto; width: 24px; height: 24px;
   display: flex; align-items: center; justify-content: center;
-  border: 1px solid #bae6fd; border-radius: 50%;
-  background: #f0f9ff; color: #0284c7; font-size: 15px; cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  border: 1px solid #d5e2ee; border-radius: 4px;
+  background: #fff; color: #475569; font-size: 12px; cursor: pointer;
 
-  &:hover { background: #0284c7; color: #fff; border-color: #0284c7; transform: scale(1.08); }
+  &:hover { color: #0284c7; border-color: #7dd3fc; background: #f0f9ff; }
   &.left { margin-right: 6px; }
   &.right { margin-left: 6px; }
 }
 .tab-btn {
-  appearance: none; border: 0; border-bottom: 2.5px solid transparent; background: transparent;
-  height: 44px; padding: 0 15px; font-size: 13px; color: #475569; cursor: pointer;
+  appearance: none; border: 0; border-bottom: 2px solid transparent; background: transparent;
+  height: 36px; padding: 0 12px; font-size: 13px; font-weight: 500; color: #475569; cursor: pointer;
   display: flex; align-items: center; gap: 6px; white-space: nowrap;
 
-  i { font-size: 14px; }
-  &:hover { background: #f8fafc; }
-  &.active { color: #0284c7; font-weight: 700; background: #f0f9ff; border-bottom-color: #0284c7; }
+  i { font-size: 13px; }
+  &:hover { color: #0284c7; }
+  &.active { color: #0284c7; font-weight: 700; border-bottom-color: #0284c7; }
 }
 
 .tab-body {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
-  padding: 16px 20px; box-sizing: border-box;
-}
-.tab-panel { color: #334155; }
+  scrollbar-gutter: stable;
+  padding: 10px 12px 16px; box-sizing: border-box;
 
-.summary-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
+  &.is-fill {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 10px;
+  }
+}
+.tab-panel { color: #334155; display: flex; flex-direction: column; gap: 10px; }
+.fill-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+.fill-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.table-fill {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 8px;
+}
+.note-line {
+  flex: 0 0 auto;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+.summary-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 0;
   &.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   &.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-.metric-card { min-width: 0; padding: 13px 15px; }
+.metric-card { min-width: 0; }
 .s-label { font-size: 12px; color: #64748b; }
 .s-value {
-  font-size: 24px; font-weight: 700; line-height: 1.4; color: #0f172a;
+  margin-top: 4px; font-size: 20px; font-weight: 700; line-height: 1.3; color: #0f172a;
   font-family: Consolas, Monaco, monospace; white-space: nowrap;
   small { font-size: 12px; font-weight: 500; color: #64748b; font-family: inherit; }
 }
-.s-sub { font-size: 11px; color: #94a3b8; }
+.s-sub { margin-top: 2px; font-size: 11px; color: #94a3b8; }
 .text-danger { color: #dc2626 !important; }
 .text-warn { color: #d97706 !important; }
 .text-sky { color: #0284c7 !important; }
 .text-green { color: #059669 !important; }
 
-.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin-bottom: 14px; }
-.station-card {
-  cursor: pointer; border-left: 4px solid #10b981; transition: transform 0.15s, box-shadow 0.15s;
-  &.danger { border-left-color: #ef4444; }
-  &.warn { border-left-color: #f59e0b; }
-  &:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1); }
+.type-pill, .badge {
+  display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 600;
 }
-
-.station-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.station-name { display: flex; align-items: center; gap: 7px; strong { font-size: 14px; color: #1e293b; } }
-.type-pill {
-  display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10px;
-  background: #e0f2fe; color: #0369a1; font-weight: 600;
-}
+.type-pill { background: #e0f2fe; color: #0369a1; }
 .badge {
-  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
   &.danger { background: #fee2e2; color: #b91c1c; }
   &.warn { background: #fef3c7; color: #b45309; }
   &.ok { background: #dcfce7; color: #15803d; }
 }
 
-.kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.kv {
-  background: #f8fafc; border-radius: 8px; padding: 6px 9px;
-  .k { display: block; font-size: 11px; color: #64748b; }
-  .v { display: block; font-size: 17px; font-weight: 700; color: #0f172a; font-family: Consolas, Monaco, monospace; }
-}
-
-.progress-row { margin-top: 10px; font-size: 11px; color: #64748b;
-  span { display: block; margin-bottom: 4px; }
-}
-.progress { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-.progress .bar { height: 100%; border-radius: 999px; transition: width 0.2s;
-  &.danger { background: linear-gradient(90deg, #f59e0b, #ef4444); }
-  &.warn { background: linear-gradient(90deg, #38bdf8, #f59e0b); }
-  &.ok { background: linear-gradient(90deg, #0ea5e9, #14b8a6); }
-  &.storage { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
-}
-.card-foot {
-  display: flex; justify-content: space-between; gap: 8px; margin-top: 10px;
-  font-size: 10px; color: #94a3b8;
-}
-
-.chart-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(260px, 4fr); gap: 14px; margin-bottom: 14px; }
-.chart-box { width: 100%; height: 270px; &.small { height: 240px; } }
-.compare-card { margin-bottom: 6px; }
-
-.station-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-.head-metrics { display: flex; gap: 18px; font-size: 12px; color: #64748b;
-  strong { color: #0f172a; font-family: Consolas, Monaco, monospace; font-size: 14px; margin-left: 4px; }
-}
-.feature-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-.feature-item {
-  display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  padding: 9px 10px; background: #f8fafc; border-radius: 8px; font-size: 12px; color: #64748b;
-  strong { color: #0f172a; font-family: Consolas, Monaco, monospace; font-size: 14px; }
-}
+.chart-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(240px, 4fr); gap: 10px; margin-bottom: 0; }
+.chart-box { width: 100%; height: 240px; &.small { height: 220px; } }
+.compare-card { margin-bottom: 0; }
 .feature-card, .time-card { min-width: 0; }
 
-.table-scroll { width: 100%; overflow-x: auto; margin-top: 8px; }
-.report-table {
-  width: 100%; font-size: 12px;
-  ::v-deep th.el-table__cell {
-    font-size: 13px; font-weight: 700; color: #0f172a;
-    background: #f1f5f9;
-  }
+.station-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 0; }
+.head-metrics { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: #64748b;
+  strong { color: #0f172a; font-family: Consolas, Monaco, monospace; font-size: 13px; margin-left: 4px; }
 }
-.pagination-bar { display: flex; justify-content: flex-end; padding: 12px 2px 2px; }
+.feature-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.feature-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 6px 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px;
+  font-size: 12px; color: #64748b;
+  strong { color: #0f172a; font-family: Consolas, Monaco, monospace; font-size: 13px; }
+}
+
+.table-scroll { width: 100%; overflow-x: auto; margin-top: 8px; }
+.report-table { width: 100%; font-size: 12px; }
+.pagination-bar {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 32px;
+  margin-top: auto;
+  padding: 8px 2px 0;
+}
 .cell-time { display: block; font-size: 10px; color: #94a3b8; }
-.note-list { font-size: 12px; color: #64748b; line-height: 1.8; margin: 10px 0 0; padding-left: 16px; }
-.note-card { margin-top: 14px;
-  p { margin: 10px 0 2px; font-size: 12px; line-height: 1.8; color: #475569; }
+.note-list { font-size: 12px; color: #64748b; line-height: 1.7; margin: 8px 0 0; padding-left: 16px; }
+.note-card { margin-top: 0;
+  p { margin: 8px 0 0; font-size: 12px; line-height: 1.7; color: #475569; }
 }
 
 @media (max-width: 1400px) {
@@ -1850,7 +1966,7 @@ export default {
 }
 @media (max-width: 1100px) {
   .workbench { flex-direction: column; }
-  .workbench-aside { width: 100%; flex-basis: auto; height: auto; max-height: 30vh; }
-  .cat-tree { max-height: 26vh; }
+  .workbench-aside { width: 100%; flex-basis: auto; height: auto; max-height: 34vh; }
+  .cat-tree { max-height: 28vh; }
 }
 </style>

@@ -1,30 +1,36 @@
 <template>
-  <div class="wrap" :class="{'bg-com':!isMin}">
+  <div class="wrap hb-panel" :class="{'bg-com':!isMin}">
     <title-box title="山洪测站" second isVariable @change="toggle"/>
-    <el-form :model="formData" label-width="75px">
-      <el-form-item label="起止时间" prop="date">
-        <el-date-picker v-model="formData.date" :picker-options="options" type="datetimerange" range-separator="至"
-                        format="MM-dd HH:mm" value-format="yyyy/MM/dd HH:mm:ss" ref="dateTime" :clearable="false" @change="changeHandle"/>
-      </el-form-item>
-      <el-form-item label="站点分组" prop="type">
-        <el-select v-model="sttp" style="width: 100%" @change="changeHandle">
-          <el-option v-for="item in sttpList" :key="item.value" :label="item.label" :value="item.value"></el-option>
-        </el-select>
-      </el-form-item>
-    </el-form>
-    <el-table ref="table" :data="tableData" max-height="450px" stripe highlight-current-row
-              @row-click="changeTr">
-      <el-table-column label="序号" width="50" align="center">
-        <template slot-scope="scope">{{ scope.$index + 1 }}</template>
-      </el-table-column>
-      <el-table-column label="站名" prop="stnm" align="center"/>
-      <el-table-column label="类型" prop="sttp" align="center" width="90">
-        <template slot-scope="{row}">雨量站</template>
-      </el-table-column>
-      <el-table-column label="区划" width="80" align="center">
-        <template slot-scope="{row}"></template>
-      </el-table-column>
-    </el-table>
+    <template v-if="!isMin">
+      <el-form class="hb-form" :model="formData" label-width="4.5rem">
+        <el-form-item label="起止时间" prop="date">
+          <el-date-picker v-model="formData.date" :picker-options="options" type="datetimerange" range-separator="至"
+                          format="MM-dd HH:mm" value-format="yyyy/MM/dd HH:mm:ss" ref="dateTime" :clearable="false" style="width: 100%" @change="changeHandle"/>
+        </el-form-item>
+        <el-form-item label="站点分组" prop="type">
+          <el-select v-model="sttp" style="width: 100%" @change="changeHandle">
+            <el-option v-for="item in sttpList" :key="item.value" :label="item.label" :value="item.value"></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div class="hb-body">
+        <div class="hb-table">
+          <el-table ref="table" :data="tableData" height="100%" stripe highlight-current-row
+                    class="hb-compact-table" @row-click="changeTr">
+            <el-table-column label="序号" width="50" align="center">
+              <template slot-scope="scope">{{ scope.$index + 1 }}</template>
+            </el-table-column>
+            <el-table-column label="站名" prop="stnm" align="center"/>
+            <el-table-column label="类型" prop="sttp" align="center" width="90">
+              <template slot-scope="{row}">雨量站</template>
+            </el-table-column>
+            <el-table-column label="区划" width="80" align="center">
+              <template slot-scope="{row}"></template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </div>
+    </template>
     <div class="bg-border"/>
   </div>
 </template>

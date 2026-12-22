@@ -1,29 +1,32 @@
 <template>
-  <div class="wrap" :class="{'bg-com':!isMin}">
+  <div class="wrap hb-panel" :class="{'bg-com':!isMin}">
     <title-box title="采砂船" second isVariable @change="toggle"/>
-    <el-form :model="formData" label-width="50px" class="screenForm">
-      <el-form-item label="名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名称" @change="toEmit"/>
-      </el-form-item>
-      <el-form-item label="区划" prop="type">
-        <el-select v-model="formData.type" style="width: 100%" @change="toEmit">
-          <el-option v-for="item in areaList" :key="item.value" :label="item.label" :value="item.value"/>
-        </el-select>
-      </el-form-item>
-    </el-form>
-    <el-table ref="table" :data="tableData" height="385px" stripe highlight-current-row @row-click="changeTr">
-      <el-table-column label="序号" width="50" align="center">
-        <template slot-scope="scope">{{ scope.$index + 1 }}</template>
-      </el-table-column>
-      <el-table-column label="名称" prop="shipNo" align="center" show-overflow-tooltip/>
-      <el-table-column label="时间" prop="tm" align="center" width="130" show-overflow-tooltip>
-        <template slot-scope="scope">{{ format(scope.tm) }}</template>
-      </el-table-column>
-    </el-table>
-    <div class="pagination-box">
-      <!--      <el-pagination background layout="prev,pager,next" :pager-count="5" :total="65" small
-                           @current-change="pageChange"/>-->
-    </div>
+    <template v-if="!isMin">
+      <el-form :model="formData" label-width="3rem" class="hb-form screenForm">
+        <el-form-item label="名称" prop="name">
+          <el-input v-model="formData.name" placeholder="请输入名称" @change="toEmit"/>
+        </el-form-item>
+        <el-form-item label="区划" prop="type">
+          <el-select v-model="formData.type" style="width: 100%" @change="toEmit">
+            <el-option v-for="item in areaList" :key="item.value" :label="item.label" :value="item.value"/>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div class="hb-body">
+        <div class="hb-table">
+          <el-table ref="table" :data="tableData" height="100%" stripe highlight-current-row
+                    class="hb-compact-table" @row-click="changeTr">
+            <el-table-column label="序号" width="50" align="center">
+              <template slot-scope="scope">{{ scope.$index + 1 }}</template>
+            </el-table-column>
+            <el-table-column label="名称" prop="shipNo" align="center" show-overflow-tooltip/>
+            <el-table-column label="时间" prop="tm" align="center" width="130" show-overflow-tooltip>
+              <template slot-scope="scope">{{ format(scope.tm) }}</template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </div>
+    </template>
     <div class="bg-border"/>
   </div>
 </template>

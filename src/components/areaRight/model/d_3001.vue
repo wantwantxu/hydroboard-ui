@@ -1,14 +1,18 @@
 <template>
-  <div class="wrap" :class="{'bg-com':!isMin}">
+  <div class="wrap hb-panel" :class="{'bg-com':!isMin}">
     <title-box title="山洪危险区" second isVariable @change="toggle"/>
-    <el-table ref="table" :data="list" height="390px" max-height="390px"  stripe highlight-current-row
-              @row-click="changeTr">
-      <el-table-column label="序号" width="50" align="center">
-        <template slot-scope="scope">{{ scope.$index + 1 }}</template>
-      </el-table-column>
-      <el-table-column label="站名" prop="name" align="center" show-overflow-tooltip/>
-      <el-table-column label="区划" prop="addvnm" align="center" />
-    </el-table>
+    <div v-if="!isMin" class="hb-body">
+      <div class="hb-table">
+        <el-table ref="table" :data="list" height="100%" stripe highlight-current-row
+                  class="hb-compact-table" @row-click="changeTr">
+          <el-table-column label="序号" width="46" align="center">
+            <template slot-scope="scope">{{ scope.$index + 1 }}</template>
+          </el-table-column>
+          <el-table-column label="站名" prop="name" align="center" show-overflow-tooltip/>
+          <el-table-column label="区划" prop="addvnm" align="center" show-overflow-tooltip/>
+        </el-table>
+      </div>
+    </div>
   </div>
 </template>
 

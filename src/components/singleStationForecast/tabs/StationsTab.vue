@@ -92,15 +92,15 @@
           <div class="field"><label>实时读数</label><div>{{ selected.reading }}</div></div>
           <div class="field">
             <label>面雨量权重</label>
-            <el-input-number v-model="selected.weight" :min="0" :max="1" :step="0.01" size="small" style="width:100%" @change="dirty" />
+            <el-input-number v-model="selected.weight" :min="0" :max="1" :step="0.01" size="mini" controls-position="right" style="width:100%" @change="dirty" />
           </div>
           <div class="field">
             <label>河段传播滞时 τ (h)</label>
-            <el-input-number v-model="selected.lag" :min="0" :step="0.5" size="small" style="width:100%" @change="dirty" />
+            <el-input-number v-model="selected.lag" :min="0" :step="0.5" size="mini" controls-position="right" style="width:100%" @change="dirty" />
           </div>
           <div class="field">
             <label>下游汇入节点</label>
-            <el-select v-model="selected.targetId" clearable size="small" style="width:100%" popper-class="hydro-light-select" @change="dirty">
+            <el-select v-model="selected.targetId" clearable size="mini" style="width:100%" popper-class="hydro-light-select" @change="dirty">
               <el-option v-for="s in otherStations" :key="s.id" :label="s.name" :value="s.id" />
             </el-select>
           </div>
@@ -113,7 +113,7 @@
     </div>
 
     <div v-else class="hydro-card table-card">
-      <el-table :data="basin.stations" size="small" stripe height="480">
+      <el-table :data="basin.stations" size="mini" stripe height="480">
         <el-table-column prop="code" label="站码" width="110" />
         <el-table-column prop="name" label="站名" min-width="140" />
         <el-table-column prop="type" label="类型" width="90" />
@@ -258,7 +258,7 @@ export default {
 @import './tab-common.scss';
 
 .stats-card {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 14px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px;
 }
 .stats { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
 .stat-label { font-size: 11px; color: #64748b; }
@@ -268,28 +268,28 @@ export default {
 .stat-row { display: flex; align-items: center; gap: 8px; }
 .divider { width: 1px; height: 32px; background: #e2e8f0; }
 .pill {
-  font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px;
+  font-size: 11px; font-weight: 600; border-radius: 4px; padding: 2px 8px;
   &.ok { background: #d1fae5; color: #047857; }
   &.bad { background: #fee2e2; color: #b91c1c; }
 }
-.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .view-switch {
-  display: inline-flex; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 3px;
+  display: inline-flex; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px; padding: 2px;
   button {
     appearance: none; border: 0; background: transparent; color: #64748b;
-    font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 6px; cursor: pointer;
+    font-size: 12px; font-weight: 600; height: 24px; padding: 0 10px; border-radius: 3px; cursor: pointer;
     &.active { background: #fff; color: #0369a1; box-shadow: 0 1px 2px rgba(15,23,42,.08); }
   }
 }
 
 .topo-grid {
-  display: grid; grid-template-columns: minmax(0, 8fr) minmax(240px, 4fr); gap: 14px;
+  display: grid; grid-template-columns: minmax(0, 8fr) minmax(240px, 4fr); gap: 10px;
 }
 @media (max-width: 1100px) { .topo-grid { grid-template-columns: 1fr; } }
 
 .canvas-hd {
   display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px;
-  h3 { margin: 0 0 4px; font-size: 14px; color: #1e293b; }
+  h3 { margin: 0 0 4px; font-size: 14px; font-weight: 800; color: #1e293b; }
   p { margin: 0; font-size: 11px; color: #64748b; }
 }
 .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: #475569; }
@@ -300,7 +300,7 @@ export default {
   &.res { border-radius: 2px; background: #f59e0b; }
   &.stage { border-radius: 50%; background: #f3e8ff; border: 2px solid #9333ea; box-sizing: border-box; }
 }
-.topo-svg { width: 100%; height: 420px; background: linear-gradient(180deg, #f8fafc, #f0f9ff); border-radius: 8px; }
+.topo-svg { width: 100%; height: 420px; background: linear-gradient(180deg, #f8fafc, #f0f9ff); border-radius: 4px; }
 .flow-line { animation: flowDash 1.2s linear infinite; }
 @keyframes flowDash { to { stroke-dashoffset: -24; } }
 .link-label { fill: #0369a1; font-size: 10px; font-family: Consolas, Monaco, monospace; }
@@ -311,15 +311,15 @@ export default {
 .node-name { fill: #334155; font-size: 11px; }
 
 .side-hd {
-  display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
-  padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
-  h3 { margin: 0; font-size: 15px; color: #0f172a; }
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+  padding-bottom: 6px; border-bottom: 1px solid #e2e8f0;
+  h3 { margin: 0; font-size: 13px; color: #0f172a; }
 }
 .type-pill {
-  font-size: 11px; font-weight: 700; color: #0369a1; background: #e0f2fe;
-  border-radius: 999px; padding: 2px 8px;
+  font-size: 11px; font-weight: 600; color: #0369a1; background: #e0f2fe;
+  border-radius: 4px; padding: 2px 8px;
 }
-.form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .field label { display: block; font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px; }
 .field .mono, .field > div:not(.el-input-number) { font-size: 13px; color: #0f172a; font-weight: 600; }
 .btn-ghost.danger { color: #e11d48; border-color: #fecdd3; background: #fff1f2; width: 100%; }

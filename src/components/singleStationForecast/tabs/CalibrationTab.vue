@@ -6,29 +6,29 @@
         <div class="form-grid">
           <div>
             <label>率定开始时间</label>
-            <el-date-picker v-model="calibrationStart" type="datetime" size="small" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" style="width:100%" />
+            <el-date-picker v-model="calibrationStart" type="datetime" size="mini" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" style="width:100%" />
           </div>
           <div>
             <label>率定结束时间</label>
-            <el-date-picker v-model="calibrationEnd" type="datetime" size="small" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" style="width:100%" />
+            <el-date-picker v-model="calibrationEnd" type="datetime" size="mini" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" style="width:100%" />
           </div>
           <div>
             <label>独立检验开始</label>
-            <el-date-picker v-model="validationStart" type="datetime" size="small" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" style="width:100%" />
+            <el-date-picker v-model="validationStart" type="datetime" size="mini" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" style="width:100%" />
           </div>
           <div>
             <label>独立检验结束</label>
-            <el-date-picker v-model="validationEnd" type="datetime" size="small" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" style="width:100%" />
+            <el-date-picker v-model="validationEnd" type="datetime" size="mini" value-format="yyyy-MM-dd HH:mm" format="yyyy-MM-dd HH:mm" style="width:100%" />
           </div>
           <div>
             <label>全局优化算法</label>
-            <el-select model-value="DE" disabled size="small" style="width:100%" popper-class="hydro-light-select">
+            <el-select model-value="DE" disabled size="mini" style="width:100%" popper-class="hydro-light-select">
               <el-option label="差分进化（确定性种子）" value="DE" />
             </el-select>
           </div>
           <div>
             <label>目标函数准则</label>
-            <el-select model-value="NSE" disabled size="small" style="width:100%" popper-class="hydro-light-select">
+            <el-select model-value="NSE" disabled size="mini" style="width:100%" popper-class="hydro-light-select">
               <el-option label="最大化纳什效率系数 (NSE)" value="NSE" />
             </el-select>
           </div>
@@ -38,13 +38,15 @@
           <span>率定区间</span>
           <span class="muted">{{ calibrationSummary }}</span>
         </div>
-        <el-table :data="rows" size="mini" height="240" stripe>
+        <div class="table-box">
+          <el-table :data="rows" size="mini" height="220" stripe>
           <el-table-column prop="name" label="参数" min-width="120" />
           <el-table-column prop="min" label="下限" width="70" />
           <el-table-column prop="max" label="上限" width="70" />
           <el-table-column prop="current" label="当前值" width="80" />
           <el-table-column prop="best" label="率定最优" width="90" />
-        </el-table>
+          </el-table>
+        </div>
 
         <div class="actions">
           <button type="button" class="btn-primary grow" :disabled="running" @click="start">
@@ -238,40 +240,45 @@ export default {
 @import './tab-common.scss';
 
 .calib-grid {
-  display: grid; grid-template-columns: minmax(280px, 5fr) minmax(320px, 7fr); gap: 14px;
+  display: grid; grid-template-columns: minmax(280px, 5fr) minmax(320px, 7fr); gap: 10px;
+  align-items: stretch;
 }
 @media (max-width: 1100px) { .calib-grid { grid-template-columns: 1fr; } }
-.left { display: flex; flex-direction: column; gap: 12px; }
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.form-grid label { display: block; font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px; }
+.left { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.form-grid label { display: block; font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 3px; }
 .table-hd { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #334155; }
+.table-box { min-height: 220px; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 4px; }
 .muted { color: #94a3b8; font-weight: 500; }
-.actions { display: flex; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+.actions {
+  display: flex; gap: 6px; margin-top: auto; padding-top: 8px;
+  border-top: 1px solid #e2e8f0; background: #fff; position: relative; z-index: 1;
+}
 .grow { flex: 1; }
 .btn-apply {
-  appearance: none; border: 0; border-radius: 8px; padding: 8px 12px;
-  background: #059669; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+  appearance: none; border: 0; border-radius: 4px; height: 28px; padding: 0 10px;
+  background: #059669; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
   &:disabled { background: #cbd5e1; cursor: not-allowed; }
 }
-.right-hd { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 12px;
-  h3 { margin: 0 0 4px; font-size: 15px; color: #0f172a; }
+.right-hd { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px;
+  h3 { margin: 0; font-size: 13px; color: #0f172a; }
   p { margin: 0; font-size: 12px; color: #64748b; }
 }
 .status {
-  font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 10px;
+  font-size: 12px; font-weight: 600; border-radius: 4px; padding: 3px 8px;
   background: #f1f5f9; color: #64748b; height: fit-content;
   &.run { background: #e0f2fe; color: #0369a1; }
   &.ok { background: #d1fae5; color: #047857; }
 }
-.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
 .metric {
-  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px;
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px;
   span { display: block; font-size: 11px; color: #64748b; }
-  strong { display: block; margin-top: 4px; font-size: 20px; font-family: Consolas, Monaco, monospace;
+  strong { display: block; margin-top: 2px; font-size: 18px; font-family: Consolas, Monaco, monospace;
     &.sky { color: #0284c7; } &.indigo { color: #4f46e5; } &.green { color: #059669; }
   }
 }
-.progress { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 12px;
+.progress { height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; margin-bottom: 8px;
   .bar { height: 100%; background: linear-gradient(90deg, #0ea5e9, #14b8a6); transition: width .15s linear; }
 }
 .chart { height: 260px; width: 100%; }

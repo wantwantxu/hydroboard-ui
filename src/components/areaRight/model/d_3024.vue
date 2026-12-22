@@ -1,29 +1,35 @@
 <template>
-  <div class="wrap" :class="{'bg-com':!isMin}">
+  <div class="wrap hb-panel" :class="{'bg-com':!isMin}">
     <title-box title="水文站" second isVariable @change="toggle"/>
-    <el-form :model="formData" label-width="75px">
-      <el-form-item label="起止时间">
-        <el-date-picker v-model="formData.date" :picker-options="options" type="datetimerange" range-separator="至"
-                        format="MM-dd HH:mm" value-format="yyyy/MM/dd HH:mm:ss" ref="dateTime" :clearable="false" @change="getWaterCurList"/>
-      </el-form-item>
-    </el-form>
-    <el-table ref="table" :data="waterList" height="450px" stripe highlight-current-row
-              @row-click="changeTr">
-      <el-table-column label="序号" width="50" align="center">
-        <template slot-scope="scope">{{ scope.$index + 1 }}</template>
-      </el-table-column>
-      <el-table-column label="站名" min-width="100" prop="stnm" align="center" show-overflow-tooltip/>
-      <el-table-column label="水位(m)" align="center" width="80">
-        <template slot-scope="{row}">
-          <div class="water-box" :class="`c_${row.status} t_${row.wptn}`">
-            <img v-if="row.wptn=='5'" src="/static/svg/arrow-up.svg" alt="">
-            <span>{{ row.rz }}</span>
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="流量(m³/s)" prop="inq" width="95" align="center"/>
-      <el-table-column label="流速" prop="xsavv" width="95" align="center"/>
-    </el-table>
+    <template v-if="!isMin">
+      <el-form class="hb-form" :model="formData" label-width="4.5rem">
+        <el-form-item label="起止时间">
+          <el-date-picker v-model="formData.date" :picker-options="options" type="datetimerange" range-separator="至"
+                          format="MM-dd HH:mm" value-format="yyyy/MM/dd HH:mm:ss" ref="dateTime" :clearable="false" style="width: 100%" @change="getWaterCurList"/>
+        </el-form-item>
+      </el-form>
+      <div class="hb-body">
+        <div class="hb-table">
+          <el-table ref="table" :data="waterList" height="100%" stripe highlight-current-row
+                    class="hb-compact-table" @row-click="changeTr">
+            <el-table-column label="序号" width="50" align="center">
+              <template slot-scope="scope">{{ scope.$index + 1 }}</template>
+            </el-table-column>
+            <el-table-column label="站名" min-width="100" prop="stnm" align="center" show-overflow-tooltip/>
+            <el-table-column label="水位(m)" align="center" width="80">
+              <template slot-scope="{row}">
+                <div class="water-box" :class="`c_${row.status} t_${row.wptn}`">
+                  <img v-if="row.wptn=='5'" src="/static/svg/arrow-up.svg" alt="">
+                  <span>{{ row.rz }}</span>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="流量(m³/s)" prop="inq" width="95" align="center"/>
+            <el-table-column label="流速" prop="xsavv" width="95" align="center"/>
+          </el-table>
+        </div>
+      </div>
+    </template>
     <div class="bg-border"/>
   </div>
 </template>

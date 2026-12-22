@@ -1,11 +1,9 @@
 <template>
-  <div class="tab-panel">
-    <div class="hydro-card head-card">
-      <h2 class="card-title"><span class="bar"></span>{{ model.title }} · 基础数据配置</h2>
-    </div>
-
+  <div class="aux-panel">
     <div class="hydro-card" v-if="model.key === 'api' && auxTables.length">
-      <h3 class="sec-title">基础数据表</h3>
+      <div class="group-hd">
+        <h3>基础数据表</h3>
+      </div>
       <div class="btn-row">
         <button
           v-for="item in auxTables"
@@ -20,94 +18,100 @@
     </div>
 
     <div class="hydro-card" v-if="model.key === 'api'">
-      <h3 class="sec-title">参数配置</h3>
-      <el-form label-width="140px" size="small" class="cfg-form">
-        <el-form-item label="上游测站">
-          <el-select v-model="form.upStcd" filterable style="width:280px" popper-class="hydro-light-select">
-            <el-option v-for="s in stations" :key="s.id" :label="s.name + ' (' + s.code + ')'" :value="s.code" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="传播时间(小时)">
-          <el-input-number v-model="form.propagationHours" :min="0" :step="0.5" :controls="false" style="width:180px" />
-        </el-form-item>
-        <el-form-item label="基本径流">
-          <el-input-number v-model="form.baseRunoff" :min="0" :controls="false" style="width:180px" />
-        </el-form-item>
-        <el-form-item>
-          <button type="button" class="btn-primary" @click="saveForm">保存参数</button>
-        </el-form-item>
-      </el-form>
+      <div class="group-hd">
+        <h3>作业配置</h3>
+      </div>
+      <table class="cfg-table">
+        <thead>
+          <tr>
+            <th>项目</th>
+            <th>取值</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>上游测站</td>
+            <td>
+              <el-select v-model="form.upStcd" filterable size="mini" class="cfg-select" popper-class="hydro-light-select">
+                <el-option v-for="s in stations" :key="s.id" :label="s.name + ' (' + s.code + ')'" :value="s.code" />
+              </el-select>
+            </td>
+            <td class="muted">经验相关断面关联站</td>
+          </tr>
+          <tr>
+            <td>传播时间</td>
+            <td>
+              <el-input-number v-model="form.propagationHours" :min="0" :step="0.5" size="mini" controls-position="right" />
+            </td>
+            <td class="muted">小时</td>
+          </tr>
+          <tr>
+            <td>基本径流</td>
+            <td>
+              <el-input-number v-model="form.baseRunoff" :min="0" size="mini" controls-position="right" />
+            </td>
+            <td class="muted">m³/s</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="cfg-actions">
+        <button type="button" class="btn-primary" @click="saveForm">保存配置</button>
+      </div>
     </div>
 
-    <div class="hydro-card" v-else>
+    <div class="hydro-card" v-else-if="model.key === 'giuh'">
       <div class="net-head">
-        <div>
-          <h3 class="sec-title no-border">河网参数设置</h3>
-          <p class="tip">按 Strahler 分级维护河网；可新增/删除河阶行，最高河阶 Ω 随行数自动更新。</p>
+        <div class="group-hd tight">
+          <h3>河网分级</h3>
+          <p class="tip">按 Strahler 分级维护；最高河阶 Ω 与特征河长随表自动更新。</p>
         </div>
         <button type="button" class="btn-ghost" @click="addNetworkRow">
           <i class="el-icon-plus"></i> 新增河阶
         </button>
       </div>
 
-      <el-table :data="networkRows" size="small" border class="net-table">
-        <el-table-column label="河阶 ω" width="100" align="center">
-          <template slot-scope="{ row }">
-            <el-input-number v-model="row.order" :min="1" :max="12" :step="1" :controls="false" size="mini" style="width:72px" />
-          </template>
-        </el-table-column>
-        <el-table-column label="河道数 N(ω)" min-width="120">
-          <template slot-scope="{ row }">
-            <el-input-number v-model="row.count" :min="1" :step="1" :controls="false" size="mini" style="width:100%" />
-          </template>
-        </el-table-column>
-        <el-table-column label="平均河长 L(ω) (km)" min-width="150">
-          <template slot-scope="{ row }">
-            <el-input-number v-model="row.meanLen" :min="0" :step="0.1" :controls="false" size="mini" style="width:100%" />
-          </template>
-        </el-table-column>
-        <el-table-column label="平均面积 A(ω) (km²)" min-width="160">
-          <template slot-scope="{ row }">
-            <el-input-number v-model="row.meanArea" :min="0" :step="0.1" :controls="false" size="mini" style="width:100%" />
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="90" align="center" fixed="right">
-          <template slot-scope="{ $index }">
-            <button type="button" class="link-danger" :disabled="networkRows.length <= 1" @click="removeNetworkRow($index)">
-              删除
-            </button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <table class="net-table">
+        <thead>
+          <tr>
+            <th>河阶 ω</th>
+            <th>河道数 N(ω)</th>
+            <th>平均河长 L(ω) (km)</th>
+            <th>平均面积 A(ω) (km²)</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(row, index) in networkRows" :key="index">
+            <td>
+              <el-input-number v-model="row.order" :min="1" :max="12" :step="1" size="mini" controls-position="right" />
+            </td>
+            <td>
+              <el-input-number v-model="row.count" :min="1" :step="1" size="mini" controls-position="right" />
+            </td>
+            <td>
+              <el-input-number v-model="row.meanLen" :min="0" :step="0.1" size="mini" controls-position="right" />
+            </td>
+            <td>
+              <el-input-number v-model="row.meanArea" :min="0" :step="0.1" size="mini" controls-position="right" />
+            </td>
+            <td>
+              <button type="button" class="link-danger" :disabled="networkRows.length <= 1" @click="removeNetworkRow(index)">
+                删除
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
 
       <div class="ratio-row">
-        <div class="ratio-chip">Ω = {{ giuhForm.Omega }}</div>
-        <div class="ratio-chip">RB ≈ {{ derivedRB }}</div>
-        <div class="ratio-chip">RL ≈ {{ derivedRL }}</div>
-        <div class="ratio-chip">RA ≈ {{ derivedRA }}</div>
+        <span class="ratio-chip">Ω = {{ giuhForm.Omega }}</span>
+        <span class="ratio-chip">RB ≈ {{ derivedRB }}</span>
+        <span class="ratio-chip">RL ≈ {{ derivedRL }}</span>
+        <span class="ratio-chip">RA ≈ {{ derivedRA }}</span>
+        <button type="button" class="btn-ghost" @click="applyDerivedRatios">采用推算霍顿比</button>
+        <button type="button" class="btn-primary" @click="saveGiuhForm">保存河网</button>
       </div>
-
-      <el-form label-width="160px" size="small" class="cfg-form giuh-form" style="margin-top:14px">
-        <el-form-item label="分岔比 RB">
-          <el-input-number v-model="giuhForm.RB" :min="2" :max="8" :step="0.01" :controls="false" style="width:180px" />
-        </el-form-item>
-        <el-form-item label="河长比 RL">
-          <el-input-number v-model="giuhForm.RL" :min="1" :max="5" :step="0.01" :controls="false" style="width:180px" />
-        </el-form-item>
-        <el-form-item label="面积比 RA">
-          <el-input-number v-model="giuhForm.RA" :min="2" :max="8" :step="0.01" :controls="false" style="width:180px" />
-        </el-form-item>
-        <el-form-item label="特征波速 V (m/s)">
-          <el-input-number v-model="giuhForm.V_wave" :min="0.2" :max="8" :step="0.05" :controls="false" style="width:180px" />
-        </el-form-item>
-        <el-form-item label="特征河长 LΩ (km)">
-          <el-input-number v-model="giuhForm.L_omega" :min="1" :max="500" :step="0.5" :controls="false" style="width:180px" />
-        </el-form-item>
-        <el-form-item>
-          <button type="button" class="btn-primary" @click="saveGiuhForm">保存河网参数</button>
-          <button type="button" class="btn-ghost" style="margin-left:8px" @click="applyDerivedRatios">采用推算霍顿比</button>
-        </el-form-item>
-      </el-form>
     </div>
 
     <table-upload-dialog
@@ -233,7 +237,8 @@ export default {
   components: { TableUploadDialog },
   props: {
     model: { type: Object, required: true },
-    basin: { type: Object, default: null }
+    basin: { type: Object, default: null },
+    paramsMap: { type: Object, default: () => ({}) }
   },
   data() {
     return {
@@ -252,7 +257,8 @@ export default {
         V_wave: 2.65,
         L_omega: 68.5
       },
-      networkRows: DEMO_NETWORK.map((r) => ({ ...r }))
+      networkRows: DEMO_NETWORK.map((r) => ({ ...r })),
+      networkReady: false
     }
   },
   computed: {
@@ -292,7 +298,7 @@ export default {
     networkRows: {
       deep: true,
       handler() {
-        this.syncOmegaFromNetwork()
+        this.syncOmegaFromNetwork(this.networkReady)
       }
     },
     'model.key'(key) {
@@ -302,23 +308,36 @@ export default {
   },
   created() {
     if (this.model.key === 'giuh') this.syncGiuhFromModel()
-    this.syncOmegaFromNetwork()
+    this.syncOmegaFromNetwork(false)
+    this.$nextTick(() => { this.networkReady = true })
   },
   methods: {
     syncGiuhFromModel() {
-      const map = {}
+      const map = { ...(this.paramsMap || {}) }
       ;(this.model.paramGroups || []).forEach((g) => {
-        ;(g.params || []).forEach((p) => { map[p.key] = p.val })
+        ;(g.params || []).forEach((p) => {
+          if (map[p.key] == null) map[p.key] = p.val
+        })
       })
       Object.keys(this.giuhForm).forEach((k) => {
         if (map[k] != null) this.giuhForm[k] = map[k]
       })
     },
-    syncOmegaFromNetwork() {
+    syncOmegaFromNetwork(emit) {
       const maxOrder = this.networkRows.reduce((m, r) => Math.max(m, Number(r.order) || 0), 0)
       this.giuhForm.Omega = maxOrder || this.networkRows.length
       const top = [...this.networkRows].sort((a, b) => b.order - a.order)[0]
       if (top && top.meanLen) this.giuhForm.L_omega = Number(top.meanLen)
+      if (emit && this.model.key === 'giuh') {
+        this.emitIfChanged('Omega', this.giuhForm.Omega)
+        this.emitIfChanged('L_omega', this.giuhForm.L_omega)
+      }
+    },
+    emitIfChanged(key, val) {
+      const next = Number(val)
+      if (!Number.isFinite(next)) return
+      if (Number(this.paramsMap[key]) === next) return
+      this.$emit('update-param', { key, val: next })
     },
     addNetworkRow() {
       const nextOrder = this.networkRows.reduce((m, r) => Math.max(m, Number(r.order) || 0), 0) + 1
@@ -335,9 +354,18 @@ export default {
       this.networkRows.splice(index, 1)
     },
     applyDerivedRatios() {
-      if (typeof this.derivedRB === 'number') this.giuhForm.RB = this.derivedRB
-      if (typeof this.derivedRL === 'number') this.giuhForm.RL = this.derivedRL
-      if (typeof this.derivedRA === 'number') this.giuhForm.RA = this.derivedRA
+      if (typeof this.derivedRB === 'number') {
+        this.giuhForm.RB = this.derivedRB
+        this.$emit('update-param', { key: 'RB', val: this.derivedRB })
+      }
+      if (typeof this.derivedRL === 'number') {
+        this.giuhForm.RL = this.derivedRL
+        this.$emit('update-param', { key: 'RL', val: this.derivedRL })
+      }
+      if (typeof this.derivedRA === 'number') {
+        this.giuhForm.RA = this.derivedRA
+        this.$emit('update-param', { key: 'RA', val: this.derivedRA })
+      }
       this.$message.success('已采用河网分级推算的霍顿比')
     },
     openTable(key) {
@@ -347,12 +375,13 @@ export default {
     onTableSave() {},
     saveForm() {
       this.$emit('save-config', { ...this.form })
-      this.$message.success('参数已保存')
+      this.$message.success('配置已保存')
     },
     saveGiuhForm() {
-      this.syncOmegaFromNetwork()
+      this.syncOmegaFromNetwork(true)
       this.$emit('save-config', {
         ...this.giuhForm,
+        ...this.paramsMap,
         network: this.networkRows.map((r) => ({ ...r }))
       })
       this.$message.success('河网参数已保存')
@@ -364,41 +393,47 @@ export default {
 <style type="text/scss" lang="scss" scoped>
 @import './tab-common.scss';
 
-.head-card { margin-bottom: 14px; }
-.sec-title {
-  margin: 0 0 12px;
-  font-size: 14px;
+.aux-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.group-hd h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
   font-weight: 700;
   color: #0f172a;
-  padding-bottom: 8px;
+  padding: 0 0 6px 8px;
   border-bottom: 1px solid #e2e8f0;
-  &.no-border {
-    margin-bottom: 4px;
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
+  border-left: 3px solid #0284c7;
 }
+.group-hd.tight h3 { margin-bottom: 4px; }
+
 .net-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
+.tip { margin: 0 0 8px 8px; font-size: 12px; color: #64748b; line-height: 1.4; }
+
 .btn-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 6px;
 }
 .table-btn {
   appearance: none;
   border: 1px solid #bae6fd;
   background: #f0f9ff;
   color: #0369a1;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  border-radius: 8px;
-  padding: 10px 14px;
+  border-radius: 4px;
+  height: 28px;
+  padding: 0 10px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -408,11 +443,43 @@ export default {
     border-color: #7dd3fc;
   }
 }
-.cfg-form { max-width: 560px; }
-.giuh-form { max-width: 720px; }
-.tip { margin: 0; font-size: 13px; color: #64748b; line-height: 1.6; }
-.hydro-card + .hydro-card { margin-top: 14px; }
-.net-table { width: 100%; }
+
+.cfg-table,
+.net-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+
+  th, td {
+    padding: 4px 6px;
+    text-align: left;
+    border-bottom: 1px solid #eef2f6;
+    vertical-align: middle;
+  }
+  th {
+    color: #64748b;
+    font-weight: 600;
+    background: #f8fafc;
+    white-space: nowrap;
+  }
+  tbody tr:hover td { background: #f8fbfe; }
+}
+
+.cfg-table {
+  table-layout: fixed;
+  th:nth-child(1), td:nth-child(1) { width: 18%; }
+  th:nth-child(2), td:nth-child(2) { width: 32%; }
+  th:nth-child(3), td:nth-child(3) { width: 50%; }
+}
+.cfg-select { width: 220px; }
+.muted { color: #64748b; }
+
+.net-table {
+  th:nth-child(5), td:nth-child(5) { width: 72px; text-align: center; }
+}
+
+.cfg-actions { margin-top: 8px; }
+
 .link-danger {
   appearance: none;
   border: 0;
@@ -426,11 +493,13 @@ export default {
     cursor: not-allowed;
   }
 }
+
 .ratio-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
 }
 .ratio-chip {
   font-size: 12px;
@@ -438,8 +507,20 @@ export default {
   color: #0369a1;
   background: #e0f2fe;
   border: 1px solid #bae6fd;
-  border-radius: 999px;
-  padding: 4px 10px;
+  border-radius: 4px;
+  padding: 3px 8px;
   font-family: Consolas, Monaco, monospace;
+}
+
+.cfg-table ::v-deep .el-input-number,
+.net-table ::v-deep .el-input-number {
+  width: 108px;
+}
+.cfg-table ::v-deep .el-input-number .el-input__inner,
+.net-table ::v-deep .el-input-number .el-input__inner {
+  padding-left: 6px;
+  padding-right: 28px;
+  height: 26px;
+  line-height: 26px;
 }
 </style>

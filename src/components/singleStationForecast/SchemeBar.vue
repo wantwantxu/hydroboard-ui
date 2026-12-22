@@ -87,10 +87,10 @@ export default {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
+  gap: 8px;
+  padding: 8px 14px;
   background: #fff;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #d5e2ee;
   box-sizing: border-box;
 }
 
@@ -99,39 +99,40 @@ export default {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .field {
   display: flex;
   align-items: center;
-  gap: 8px;
-  border-radius: 8px;
-  padding: 6px 10px;
+  gap: 6px;
+  border-radius: 4px;
+  padding: 3px 8px;
+  min-height: 30px;
 }
 
 .field-basin {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: #f4f8fb;
+  border: 1px solid #d7e4ef;
 }
 
 .field-scheme {
-  background: rgba(240, 249, 255, 0.7);
-  border: 1px solid rgba(186, 230, 253, 0.8);
+  background: linear-gradient(180deg, #f0f9ff 0%, #e8f6fd 100%);
+  border: 1px solid #b9e3f7;
 }
 
 .label {
   color: #0369a1;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .field-scheme .label {
-  color: #0a1f3d;
+  color: #0c4a6e;
 }
 
 .scheme-select {
@@ -154,17 +155,18 @@ export default {
 
 .lib-btn {
   appearance: none;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d7e4ef;
   background: #fff;
   color: #334155;
   font-size: 12px;
   font-weight: 600;
-  border-radius: 8px;
-  padding: 7px 12px;
+  border-radius: 4px;
+  padding: 5px 10px;
+  height: 28px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 
   &:hover {
     color: #0284c7;
@@ -177,16 +179,16 @@ export default {
   appearance: none;
   border: 0;
   background: transparent;
-  color: #94a3b8;
+  color: #64748b;
   width: 28px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 14px;
 
   &:hover {
     color: #0284c7;
-    background: rgba(186, 230, 253, 0.6);
+    background: rgba(186, 230, 253, 0.7);
   }
 
   &.sky {
@@ -197,17 +199,17 @@ export default {
 .run-btn {
   appearance: none;
   border: 0;
-  padding: 8px 16px;
-  border-radius: 8px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 4px;
   color: #fff;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: linear-gradient(90deg, #0284c7 0%, #0d9488 100%);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  gap: 6px;
+  background: #0284c7;
   transition: filter 0.15s ease, transform 0.1s ease;
 
   &:hover:not(:disabled) {
@@ -221,6 +223,7 @@ export default {
   &:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+    box-shadow: none;
   }
 }
 
@@ -231,8 +234,8 @@ export default {
   font-weight: 700;
   font-size: 13px;
   padding-left: 0;
-  height: 28px;
-  line-height: 28px;
+  height: 24px;
+  line-height: 24px;
 }
 
 ::v-deep .el-input__suffix {

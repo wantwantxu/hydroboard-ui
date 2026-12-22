@@ -180,22 +180,37 @@ export default {
     align-items: center;
     .tps-label{
       height: 36px;
-        background: rgba(0,255,246,.8);
-        color:#333;
-        font-size: 16px;
-        border:1px solid #00fff6;
+        background: var(--panel-bg, rgba(1, 16, 30, 0.72));
+        color:#00fff6;
+        font-size: 13px;
+        border:1px solid rgba(0, 255, 246, 0.35);
+        border-right: none;
         border-radius: 3px 0 0 3px;
-        line-height: 36px;
-        padding: 0 8px;
-        font-weight: bold;
+        line-height: 34px;
+        padding: 0 10px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
     }
     .tps-value{
-        border:1px solid #00fff6;
-        border-radius:0 5px 5px 0;
-        font-weight: bold;
-        background: rgba(0,16,30,.8);
+        border:1px solid rgba(0, 255, 246, 0.35);
+        border-radius:0 3px 3px 0;
+        font-size: 13px;
+        background: var(--panel-bg, rgba(1, 16, 30, 0.72));
         display: flex;
         align-items: center;
+
+        ::v-deep .el-input__inner {
+          height: 36px;
+          line-height: 36px;
+          font-size: 13px;
+          color: #00fff6;
+          background: transparent;
+          border: 0;
+        }
+        ::v-deep .el-input__icon {
+          line-height: 36px;
+          color: #00fff6;
+        }
     }
   }
 </style>

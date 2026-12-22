@@ -1,18 +1,18 @@
 <template>
-  <div class="wrap" :class="{'bg-com':!isMin}">
+  <div class="wrap hb-panel" :class="{'bg-com':!isMin}">
     <title-box title="实时水情" second isVariable @change="toggle"/>
-    <el-form class="water-form" :model="formData" label-width="3rem">
+    <el-form class="hb-form" :model="formData" label-width="3rem">
       <el-form-item label="时间">
         <el-date-picker v-model="formData.date" :picker-options="pickerOptions" ref="dateTime" @input="input()" type="datetimerange" range-separator="至"
                         format="MM-dd HH:mm" value-format="yyyy-MM-dd HH:mm:ss" popper-class="water-date-popper"
-                        :editable="false" :clearable="false" @change="dateChange"/>
+                        :editable="false" :clearable="false" style="width: 100%" @change="dateChange"/>
       </el-form-item>
       <el-form-item label="筛选">
         <el-input v-model="search" clearable @input="handleSearch" placeholder="请输入名称" />
       </el-form-item>
     </el-form>
-    <ul style="height: 435px;" v-if="!isMin">
-      <el-tabs v-model="activeName" @tab-click="handleTabClick">
+    <div class="hb-body" v-if="!isMin">
+      <el-tabs class="water-tabs" v-model="activeName" @tab-click="handleTabClick">
         <el-tab-pane label="全部" name="all">
           <station-list :options="options" :tabData="allData" ref="allStationRef"></station-list>
         </el-tab-pane>
@@ -28,12 +28,8 @@
         <el-tab-pane label="山洪" name="flood">
           <flood-station-list :options="options" :tabData="allData" ref="floodStationRef"></flood-station-list>
         </el-tab-pane>
-
-
-
-
       </el-tabs>
-    </ul>
+    </div>
   </div>
 </template>
 
@@ -277,42 +273,64 @@ export default {
 </script>
 
 <style type="text/scss" lang="scss" scoped>
-.water-form {
-  padding: 0 0.5rem;
-  box-sizing: border-box;
+.water-tabs {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 
-  ::v-deep .el-form-item {
-    margin-bottom: 0.375rem;
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
+  ::v-deep .el-tabs__header {
+    margin: 0 0 6px;
   }
 
-  ::v-deep .el-form-item__label {
-    white-space: nowrap !important;
-    float: none;
-    flex-shrink: 0;
-    width: auto !important;
-    line-height: 2rem;
-    padding-right: 0.5rem;
+  ::v-deep .el-tabs__nav-wrap.is-scrollable {
+    padding: 0;
   }
 
-  ::v-deep .el-form-item__content {
-    min-width: 0;
-    flex: 1;
-    margin-left: 0 !important;
-    line-height: 2rem;
+  ::v-deep .el-tabs__nav-prev,
+  ::v-deep .el-tabs__nav-next {
+    display: none;
   }
 
-  ::v-deep .el-input__inner {
-    white-space: nowrap;
+  ::v-deep .el-tabs__nav-scroll {
     overflow: hidden;
-    text-overflow: ellipsis;
   }
 
-  ::v-deep .el-range-editor.el-input__inner {
+  ::v-deep .el-tabs__nav {
+    display: flex;
+    width: 100%;
+    float: none;
+    transform: none !important;
+  }
+
+  ::v-deep .el-tabs__item {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 2px;
+    text-align: center;
+    font-size: 13px;
+    height: 34px;
+    line-height: 34px;
+  }
+
+  ::v-deep .el-tabs__content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  ::v-deep .el-tab-pane {
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  ::v-deep .el-table {
     width: 100% !important;
-    max-width: 100%;
+    height: 100% !important;
+  }
+
+  ::v-deep .el-table__body-wrapper {
+    overflow-x: hidden !important;
   }
 }
 </style>

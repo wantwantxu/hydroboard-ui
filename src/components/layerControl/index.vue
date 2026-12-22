@@ -2,7 +2,7 @@
   <div class="layer-panel">
     <div
       class="layer-shell"
-      :class="{ 'is-collapsed': !tog, 'bg-com': tog, 'pt15': tog }"
+      :class="{ 'is-collapsed': !tog, 'bg-com': tog }"
     >
       <button
         class="layer-icon-btn"
@@ -117,6 +117,7 @@ export default {
 .layer-shell {
   position: relative;
   width: 360px;
+  padding-top: 10px;
 
   height: clamp(320px, 58vh, 640px);
   max-height: calc(100vh - var(--panel-top, 6.25rem) - var(--panel-gap, 1.25rem));
@@ -223,8 +224,8 @@ export default {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  margin-top: 12px;
-  padding: 0 10px 8px 20px;
+  margin-top: 6px;
+  padding: 0 10px 6px 12px;
   width: 340px;
 
   &::-webkit-scrollbar {

@@ -1,27 +1,33 @@
 <template>
-  <div class="wrap" :class="{'bg-com':!isMin}">
+  <div class="wrap hb-panel" :class="{'bg-com':!isMin}">
     <title-box title="水电站" second isVariable @change="toggle"/>
 
-    <el-form :model="formData" label-width="75px">
-      <el-form-item label="起止时间">
-        <el-date-picker v-model="formData.date" :picker-options="pickerOptions" ref="dateTime" type="datetimerange" range-separator="至"
-                        format="MM-dd HH:mm" value-format="yyyy/MM/dd HH:mm:ss" :clearable="false" @change="getWaterCurList"/>
-      </el-form-item>
-    </el-form>
-    <el-table ref="table" 
-        :data="waterList"
-        height="390px"
-        max-height="390px" 
-        stripe highlight-current-row
-        @row-click="changeTr">
-      <el-table-column label="编号" width="50" align="center">
-        <template slot-scope="scope">{{ scope.$index+1 }}</template>
-      </el-table-column>
-      <el-table-column label="站名" min-width="100" prop="gpName" align="center" show-overflow-tooltip/>
-      <el-table-column label="流量(m³/s)" prop="gpLiuliang" width="95" align="center"/>
-      <el-table-column label="时间" prop="gpTime" :formatter="dateFormat" width="90" align="center">
-      </el-table-column>
-    </el-table>
+    <template v-if="!isMin">
+      <el-form class="hb-form" :model="formData" label-width="4.5rem">
+        <el-form-item label="起止时间">
+          <el-date-picker v-model="formData.date" :picker-options="pickerOptions" ref="dateTime" type="datetimerange" range-separator="至"
+                          format="MM-dd HH:mm" value-format="yyyy/MM/dd HH:mm:ss" :clearable="false" style="width: 100%" @change="getWaterCurList"/>
+        </el-form-item>
+      </el-form>
+      <div class="hb-body">
+        <div class="hb-table">
+          <el-table ref="table"
+              :data="waterList"
+              height="100%"
+              stripe highlight-current-row
+              class="hb-compact-table"
+              @row-click="changeTr">
+            <el-table-column label="编号" width="46" align="center">
+              <template slot-scope="scope">{{ scope.$index+1 }}</template>
+            </el-table-column>
+            <el-table-column label="站名" min-width="90" prop="gpName" align="center" show-overflow-tooltip/>
+            <el-table-column label="流量(m³/s)" prop="gpLiuliang" width="88" align="center"/>
+            <el-table-column label="时间" prop="gpTime" :formatter="dateFormat" width="82" align="center">
+            </el-table-column>
+          </el-table>
+        </div>
+      </div>
+    </template>
     <div class="bg-border"/>
   </div>
 </template>

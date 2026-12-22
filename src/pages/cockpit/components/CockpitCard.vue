@@ -3,13 +3,6 @@
     <div class="ck-card-h">
       <strong>{{ title }}</strong>
       <div class="ck-chips">
-        <em v-for="chip in chips" :key="chip.level"
-            class="ck-chip" :class="'c-' + chip.level"
-            :title="`${chip.meta.name} ${chip.count} 条 · 点击查看`"
-            @click.stop="$emit('chip', chip.level)">
-          <i></i>{{ chip.count }}
-        </em>
-        <em v-if="!chips.length" class="ck-chip c-ok"><i></i>无报警</em>
         <button class="ck-card-close" title="隐藏卡片（顶栏齿轮配置可恢复）" @click.stop="$emit('close')">
           <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>

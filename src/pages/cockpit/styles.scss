@@ -47,7 +47,7 @@
     transform: translateX(-50%);
     display: flex;
     align-items: center;
-    background: rgba(9, 24, 44, 0.72);
+    background: var(--panel-bg, rgba(1, 16, 30, 0.72));
     backdrop-filter: blur(10px);
     border: 1px solid rgba(56, 189, 248, 0.3);
     border-radius: 0.625rem;
@@ -184,7 +184,7 @@
   }
   /* å¡ç‰‡éª¨æ¶ */
   .ck-card {
-    background: rgba(9, 24, 44, 0.78);
+    background: var(--panel-bg, rgba(1, 16, 30, 0.72));
     backdrop-filter: blur(12px);
     border: 1px solid rgba(56, 189, 248, 0.24);
     border-radius: 0.625rem;
@@ -845,7 +845,7 @@
   }
 }
 
-/* µÍÊÓ¿Ú£¨´°¿Ú¸ß¶È < 950px£©½ô´ÕÄ£Ê½£º¿¨Æ¬ÊÕËõÊ±±ÜÃâÄÚÈİÖØµş */
+/* ï¿½ï¿½ï¿½Ó¿Ú£ï¿½ï¿½ï¿½ï¿½Ú¸ß¶ï¿½ < 950pxï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½ï¿½ï¿½Æ¬ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Øµï¿½ */
 @media (max-height: 950px) {
   .ck-stage {
     .ck-feature { margin-top: 0.4375rem; }
@@ -861,7 +861,7 @@
     .ck-power-stats > div { padding: 0.375rem 0.625rem; }
   }
 }
-/* ³¬°«ÊÓ¿Ú£¨< 800px£¬±Ê¼Ç±¾+ä¯ÀÀÆ÷À¸£©½øÒ»²½¼ÓÇ¿ */
+/* ï¿½ï¿½ï¿½ï¿½ï¿½Ó¿Ú£ï¿½< 800pxï¿½ï¿½ï¿½Ê¼Ç±ï¿½+ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½Ç¿ */
 @media (max-height: 800px) {
   .ck-stage {
     .ck-card { padding: 0.4375rem 0.625rem 0.5rem; }

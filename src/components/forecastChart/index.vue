@@ -1,15 +1,17 @@
 <template>
   <div class="pop-base" :class="'pop-base'+visible">
-    <div class="pop-hd">
-      <span @click="toClose">
-        <i class="el-icon-d-arrow-left" v-if="visible" ></i>
-        <i class="el-icon-d-arrow-right" v-else ></i>
-      </span>
+    <div class="pop-hd" v-show="visible">
       <h3>
         <i class="el-icon-location-information"></i>
         {{address || '未知'}}
       </h3>
+      <button class="pop-collapse" type="button" :title="visible ? '收起面板' : '展开面板'" @click.stop="toClose">
+        <i class="el-icon-arrow-right" :class="{'is-open': !visible}"></i>
+      </button>
     </div>
+    <button v-if="!visible" class="pop-icon-btn" type="button" title="展开面板" @click.stop="toClose">
+      <i class="el-icon-location-information"></i>
+    </button>
    <div class="pop-base-nav" >
      <ul class="pop-tab" >
 
@@ -388,9 +390,9 @@
     }
   }
   .pop-base {
-    padding: 0.625rem;
+    padding: 12px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-    background: var(--panel-bg, rgba(0, 16, 30, 0.52));
+    background: var(--panel-bg, rgba(1, 16, 30, 0.72));
     border: 1px solid rgba(0, 255, 246, 0.35);
     backdrop-filter: blur(8px);
     border-radius: 4px;
@@ -399,28 +401,72 @@
     left: var(--panel-gap, 1.25rem);
     top: var(--panel-top, 6.25rem);
     z-index: 501;
+    box-sizing: border-box;
+    overflow: hidden;
+    transition: width 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+                height 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+                padding 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+                border-radius 0.28s ease;
 
     .pop-hd {
       position: relative;
-      height: 30px;
-      line-height: 30px;
-
-      span {
-        float: right;
-        color: rgba(0, 252, 255, .7);
-        font-size: 24px;
-        cursor: pointer;
-      }
+      height: 40px;
+      display: flex;
+      align-items: center;
+      padding-right: 42px;
+      box-sizing: border-box;
 
       h3 {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
         color: #fff;
-        font-size: 22px;
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
 
         i {
-          color: rgba(0, 252, 255, .7);
+          color: #00fff6;
+          margin-right: 4px;
+        }
+      }
+
+      .pop-collapse {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: 1px solid rgba(0, 255, 246, 0.35);
+        border-radius: 50%;
+        background: rgba(0, 255, 246, 0.08);
+        color: rgba(0, 255, 246, 0.85);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        outline: none;
+        transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+        i {
+          font-size: 12px;
+          font-weight: 700;
+          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        &.is-open i {
+          transform: rotate(180deg);
+        }
+
+        &:hover {
+          background: rgba(0, 255, 246, 0.22);
+          border-color: #00fff6;
+          color: #fff;
         }
       }
     }
@@ -442,12 +488,48 @@
   .pop-basetrue{
      width: 420px;
      .pop-base-nav{
-        display: block;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.22s ease 0.1s, visibility 0.22s ease 0.1s;
      }
   }
   .pop-basefalse{
+     width: 44px;
+     height: 44px;
+     padding: 0;
+     border-radius: 8px;
+
+     .pop-icon-btn {
+       position: absolute;
+       inset: 0;
+       width: 44px;
+       height: 44px;
+       padding: 0;
+       border: none;
+       border-radius: 8px;
+       background: transparent;
+       color: #00fff6;
+       cursor: pointer;
+       display: flex;
+       align-items: center;
+       justify-content: center;
+       outline: none;
+
+       i {
+         font-size: 20px;
+         line-height: 1;
+       }
+
+       &:hover {
+         color: #7ffff8;
+       }
+     }
+
      .pop-base-nav{
-        display: none;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.22s ease, visibility 0.22s ease;
      }
   }
 

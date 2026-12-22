@@ -131,13 +131,13 @@ export default {
 
   .lb-content {
     color: #00fff6;
-    font-size: 14px;
-    padding: 7px 10px;
+    font-size: 13px;
+    padding: 5px 9px;
     text-align: center;
     cursor: pointer;
 
     .el-icon-info {
-      font-size: 18px;
+      font-size: 16px;
     }
 
     &.show {
@@ -147,13 +147,15 @@ export default {
 
   .legend-dialog {
     right: 0;
-    bottom: 50px;
+    bottom: 46px;
     position: absolute;
     z-index: 999;
     width: auto;
     background: rgba(0, 16, 30, .8);
     border-radius: 8px;
     border: 1px solid rgba(0, 255, 246, .4);
+    transform: scale(0.84);
+    transform-origin: right bottom;
 
     .ld-hd {
       min-width: 90px;

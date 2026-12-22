@@ -50,7 +50,7 @@
 
 <style type="text/scss" lang="scss" scoped>
   .control-item {
-    margin-bottom: 10px;
+    margin-bottom: 6px;
 
     &:last-child {
       margin-bottom: 0;
@@ -60,7 +60,7 @@
       color: #fff;
       height: 20px;
       line-height: 20px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
       font-size: 16px;
       padding-left: 18px;
       position: relative;
@@ -104,7 +104,7 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       column-gap: 6px;
-      row-gap: 4px;
+      row-gap: 2px;
       padding-left: 18px;
       padding-right: 4px;
 
@@ -116,7 +116,7 @@
         color: #00fff6;
         font-size: 14px;
         line-height: 24px;
-        padding: 4px 0 4px 0;
+        padding: 2px 0 2px 0;
         position: relative;
         box-sizing: border-box;
         cursor: pointer;

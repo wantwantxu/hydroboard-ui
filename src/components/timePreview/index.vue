@@ -799,6 +799,7 @@ export default {
     display: flex;
     flex-direction: row;
     align-items: flex-end;
+    font-family: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 
     .tp-play, .tp-next, .tp-prev {
       width: 36px;
@@ -965,7 +966,8 @@ export default {
         border-top: 4px solid;
         background: rgba(0, 0, 0, .2);
         border-color: rgba(0, 0, 0, 0.5);
-        font-size: 14px;
+        font-size: 13px;
+        font-family: inherit;
         text-align: center;
         color: #00fff6;
         position: relative;
@@ -1014,16 +1016,40 @@ export default {
       flex-direction: row;
 
       .tps-label {
-        background: rgba(0, 255, 246, .8);
-        color: #333;
+        background: var(--panel-bg, rgba(1, 16, 30, 0.72));
+        color: #00fff6;
         line-height: 38px;
-        font-weight: bold;
-        font-size: 16px;
-        padding: 0 8px;
+        font-weight: 700;
+        font-size: 13px;
+        font-family: inherit;
+        letter-spacing: 0.04em;
+        padding: 0 10px;
         white-space: nowrap;
-        border: 1px solid #00fff6;
+        border: 1px solid rgba(0, 255, 246, 0.35);
         border-right: none;
         border-radius: 3px 0 0 3px;
+      }
+
+      .tps-value {
+        ::v-deep .el-select {
+          width: 120px;
+
+          .el-input__inner {
+            height: 40px;
+            line-height: 40px;
+            font-family: inherit;
+            font-size: 13px;
+            color: #00fff6;
+            background: var(--panel-bg, rgba(1, 16, 30, 0.72));
+            border: 1px solid rgba(0, 255, 246, 0.35);
+            border-radius: 0 3px 3px 0;
+          }
+
+          .el-input__icon {
+            line-height: 40px;
+            color: #00fff6;
+          }
+        }
       }
     }
   }

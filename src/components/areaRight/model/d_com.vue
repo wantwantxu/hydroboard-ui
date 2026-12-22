@@ -1,32 +1,34 @@
 <template>
-  <div class="wrap" :class="{'bg-com':!isMin}">
+  <div class="wrap hb-panel water-object-panel" :class="{'bg-com':!isMin}">
     <title-box :title="keyVal[comVal]" second isVariable @change="toggle"/>
-    <el-form :model="formData" label-width="50px">
-      <el-form-item label="名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入名称" @change="getData"/>
-      </el-form-item>
-      <el-form-item label="区划" prop="type">
-        <el-select v-model="formData.type" style="width: 100%" @change="getData">
-          <el-option v-for="item in areaList" :key="item.value" :label="item.label" :value="item.value"/>
-        </el-select>
-      </el-form-item>
-    </el-form>
-    <ul class="tab">
-      <li class="active">
-        类型：{{typeLen}}个
-      </li>
-      <li class="active">
-        共计：{{tableData.length}}条
-      </li>
-    </ul>
-    <el-table ref="table" :data="tableData" height="450px" stripe highlight-current-row @row-click="changeTr">
-      <el-table-column label="序号" width="50" align="center">
-        <template slot-scope="scope">{{ scope.$index+1 }}</template>
-      </el-table-column>
-      <el-table-column label="名称" prop="name" align="center" show-overflow-tooltip/>
-      <el-table-column label="类型" prop="type" align="center" width="75" show-overflow-tooltip/>
-      <el-table-column label="区划" prop="area" align="center" width="80" show-overflow-tooltip/>
-    </el-table>
+    <template v-if="!isMin">
+      <el-form class="hb-form" :model="formData" label-width="3rem">
+        <el-form-item label="名称" prop="name">
+          <el-input v-model="formData.name" clearable prefix-icon="el-icon-search" placeholder="请输入名称" @change="getData"/>
+        </el-form-item>
+        <el-form-item label="区划" prop="type">
+          <el-select v-model="formData.type" style="width: 100%" @change="getData">
+            <el-option v-for="item in areaList" :key="item.value" :label="item.label" :value="item.value"/>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div class="hb-summary">
+        <span>类型 <strong>{{ typeLen }}</strong> 个</span>
+        <span>共计 <strong>{{ tableData.length }}</strong> 条</span>
+      </div>
+      <div class="hb-body">
+        <div class="hb-table">
+          <el-table ref="table" :data="tableData" height="100%" stripe highlight-current-row class="hb-compact-table" @row-click="changeTr">
+            <el-table-column label="序号" width="46" align="center">
+              <template slot-scope="scope">{{ scope.$index+1 }}</template>
+            </el-table-column>
+            <el-table-column label="名称" prop="name" align="center" min-width="90" show-overflow-tooltip/>
+            <el-table-column label="类型" prop="type" align="center" width="68" show-overflow-tooltip/>
+            <el-table-column label="区划" prop="area" align="center" width="72" show-overflow-tooltip/>
+          </el-table>
+        </div>
+      </div>
+    </template>
     <div class="bg-border"/>
   </div>
 </template>

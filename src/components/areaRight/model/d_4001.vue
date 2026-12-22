@@ -1,34 +1,41 @@
 <template>
-  <div class="wrap" :class="{'bg-com':!isMin}">
+  <div class="wrap hb-panel" :class="{'bg-com':!isMin}">
     <title-box title="人口普查" second isVariable @change="toggle"/>
-    <el-form :model="formData" label-width="50px">
-      <el-form-item label="专题" prop="theme">
-        <el-select v-model="formData.theme" style="width: 100%" @change="themeChange">
-          <el-option v-for="item in themeList" :key="item.value" :label="item.label" :value="item.value"></el-option>
-        </el-select>
-      </el-form-item>
-    </el-form>
-    <el-table ref="table" :data="tableData" height="250px" stripe highlight-current-row @row-click="changeTr">
-      <el-table-column label="序号" width="50" align="center">
-        <template slot-scope="scope">{{ scope.$index+1 }}</template>
-      </el-table-column>
-      <el-table-column label="区划" prop="name" align="center"/>
-      <el-table-column v-if="formData.theme==0" label="总人口(人)" prop="total" align="center">
-        <template slot-scope="{row}">{{ row.total | num }}</template>
-      </el-table-column>
-      <el-table-column v-if="formData.theme==1" width="170" label="人口密度(人/平方公里)" align="center">
-        <template slot-scope="{row}">{{ row.density | num }}</template>
-      </el-table-column>
-      <el-table-column v-if="formData.theme==2" label="儿童人口(人)" prop="children" align="center">
-        <template slot-scope="{row}">{{ row.children | num }}</template>
-      </el-table-column>
-      <el-table-column v-if="formData.theme==3" label="老年人口(人)" prop="elderly" align="center">
-        <template slot-scope="{row}">{{ row.elderly | num }}</template>
-      </el-table-column>
-    </el-table>
-    <div class="chart">
-      <div ref="chart"/>
-    </div>
+    <template v-if="!isMin">
+      <el-form class="hb-form" :model="formData" label-width="3rem">
+        <el-form-item label="专题" prop="theme">
+          <el-select v-model="formData.theme" style="width: 100%" @change="themeChange">
+            <el-option v-for="item in themeList" :key="item.value" :label="item.label" :value="item.value"></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <div class="hb-body">
+        <div class="hb-table">
+          <el-table ref="table" :data="tableData" height="100%" stripe highlight-current-row
+                    class="hb-compact-table" @row-click="changeTr">
+            <el-table-column label="序号" width="50" align="center">
+              <template slot-scope="scope">{{ scope.$index+1 }}</template>
+            </el-table-column>
+            <el-table-column label="区划" prop="name" align="center"/>
+            <el-table-column v-if="formData.theme==0" label="总人口(人)" prop="total" align="center">
+              <template slot-scope="{row}">{{ row.total | num }}</template>
+            </el-table-column>
+            <el-table-column v-if="formData.theme==1" width="170" label="人口密度(人/平方公里)" align="center">
+              <template slot-scope="{row}">{{ row.density | num }}</template>
+            </el-table-column>
+            <el-table-column v-if="formData.theme==2" label="儿童人口(人)" prop="children" align="center">
+              <template slot-scope="{row}">{{ row.children | num }}</template>
+            </el-table-column>
+            <el-table-column v-if="formData.theme==3" label="老年人口(人)" prop="elderly" align="center">
+              <template slot-scope="{row}">{{ row.elderly | num }}</template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </div>
+      <div class="chart">
+        <div ref="chart"/>
+      </div>
+    </template>
     <div class="bg-border"/>
   </div>
 </template>
@@ -215,4 +222,14 @@
 </script>
 
 <style type="text/scss" lang="scss" scoped>
+.chart {
+  flex: 0 0 180px;
+  height: 180px;
+  margin-top: 8px;
+
+  > div {
+    width: 100%;
+    height: 100%;
+  }
+}
 </style>

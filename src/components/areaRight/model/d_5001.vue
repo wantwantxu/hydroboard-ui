@@ -1,10 +1,11 @@
 <template>
-  <div class="wrap" :class="{'bg-com':!isMin}">
+  <div class="wrap hb-panel" :class="{'bg-com':!isMin}">
     <title-box title="合理性分析" second isVariable @change="toggle"/>
-    <el-form :model="formData" label-width="75px">
+    <template v-if="!isMin">
+    <el-form class="hb-form" :model="formData" label-width="4.5rem">
       <el-form-item label="起止时间" prop="date">
           <el-date-picker
-            style="width: 150px;"
+            style="width: calc(50% - 12px);"
             v-model="formSearch.stm"
             type="date"
             value-format="yyyy-MM-dd"
@@ -12,7 +13,7 @@
           </el-date-picker>
           至
           <el-date-picker
-            style="width: 150px;"
+            style="width: calc(50% - 12px);"
             v-model="formSearch.etm"
             type="date"
             value-format="yyyy-MM-dd"
@@ -66,15 +67,21 @@
         <el-button type="text" @click="showDialog()">详情</el-button>
       </el-form-item>
     </el-form>
-    <el-table ref="table" :data="tableData" height="500px" max-height="600px" v-loading="loading" stripe highlight-current-row
-              @row-click="$emit('resultShow')">
-      <el-table-column label="序号" width="50" align="center">
-        <template slot-scope="scope">{{ scope.$index + 1 }}</template>
-      </el-table-column>
-      <el-table-column label="行政区划" prop="addvnm" align="center" />
-      <el-table-column label="流域" prop="basinName" align="center" />
-      <el-table-column label="降雨量" prop="rainfall" align="center" />
-    </el-table>
+    <div class="hb-body">
+      <div class="hb-table">
+        <el-table ref="table" :data="tableData" height="100%" v-loading="loading" stripe highlight-current-row
+                  class="hb-compact-table" @row-click="$emit('resultShow')">
+          <el-table-column label="序号" width="50" align="center">
+            <template slot-scope="scope">{{ scope.$index + 1 }}</template>
+          </el-table-column>
+          <el-table-column label="行政区划" prop="addvnm" align="center" />
+          <el-table-column label="流域" prop="basinName" align="center" />
+          <el-table-column label="降雨量" prop="rainfall" align="center" />
+        </el-table>
+      </div>
+    </div>
+    </template>
+    <div class="bg-border"/>
   </div>
 </template>
 

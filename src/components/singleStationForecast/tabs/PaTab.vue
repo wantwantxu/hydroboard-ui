@@ -1,133 +1,127 @@
 <template>
   <div class="tab-panel pa-tab">
-    <!-- ============ 顶层 TAB 切换 ============ -->
-    <div class="pa-tabs">
-      <button v-for="t in paTabs" :key="t.key" type="button" class="pa-tab-btn"
-        :class="{ active: activeView === t.key }" @click="activeView = t.key">
-        <i :class="t.icon"></i> {{ t.label }}
-      </button>
-      <span class="pa-tabs-spacer"></span>
-      <span class="pa-tabs-hint">Pa<sub>今</sub> = (Pa<sub>昨</sub> + 日雨量) × K<sub>月</sub> · 方案总 Pa = Σ(分区 Pa × 分区权重)</span>
+    <div v-show="activeView !== 'calc'" class="pa-toolbar">
+      <label class="inline-field">起始日期
+        <el-date-picker v-model="overview.startDate" type="date" size="mini" value-format="yyyy-MM-dd"
+          format="yyyy-MM-dd" class="date-picker" @change="onOverviewChange" />
+      </label>
+      <label class="inline-field">天数
+        <el-input-number v-model="overview.days" :min="1" :max="30" size="mini" class="days-input" @change="onOverviewChange" />
+      </label>
+      <label class="inline-field">Wm(mm)
+        <el-input-number v-model="overview.wm" :min="1" :precision="1" :step="5" size="mini" class="wm-input" @change="onOverviewChange" />
+      </label>
+      <label class="inline-field">方案
+        <el-select v-model="activePlanId" size="mini" filterable class="plan-select" @change="onActivePlanChange">
+          <el-option v-for="p in plans" :key="p.id" :label="p.planName || ('方案 ' + p.id)" :value="p.id" />
+        </el-select>
+      </label>
+      <button type="button" class="btn-ghost" @click="exportOverviewCsv"><i class="el-icon-download"></i> 导出</button>
+      <span class="pa-toolbar-hint">Pa<sub>今</sub> = (Pa<sub>昨</sub> + 日雨量) × K<sub>月</sub> · 方案总 Pa = Σ(分区 Pa × 分区权重)</span>
     </div>
 
+    <div class="pa-tabs">
+      <button v-for="t in paTabs" :key="t.key" type="button" class="pa-tab-btn"
+        :class="{ active: activeView === t.key }" @click="switchPaView(t.key)">
+        <i :class="t.icon"></i> {{ t.label }}
+      </button>
+    </div>
+
+    <div class="pa-body" :class="{ 'is-report': activeView === 'report', 'is-calc': activeView === 'calc' }">
     <!-- ==================== 视图1：总览报表 ==================== -->
     <div v-show="activeView === 'report'" class="view-report">
       <div class="hydro-card overview-card">
         <div class="section-hd">
-          <div>
-            <h3 class="card-title"><span class="bar"></span>流域断面 PA 报表</h3>
-            <p class="card-sub">各断面逐日前期影响雨量 Pa 与日雨量 · 点日期格可改雨量实时重算 · 下含分区加权汇总</p>
-          </div>
-          <div class="section-tools">
-            <label class="inline-field">起始日期
-              <el-date-picker v-model="overview.startDate" type="date" size="mini" value-format="yyyy-MM-dd"
-                format="yyyy-MM-dd" class="date-picker" @change="onOverviewChange" />
-            </label>
-            <label class="inline-field">天数
-              <el-input-number v-model="overview.days" :min="1" :max="30" size="mini" class="days-input" @change="onOverviewChange" />
-            </label>
-            <label class="inline-field">Wm(mm)
-              <el-input-number v-model="overview.wm" :min="1" :precision="1" :step="5" size="mini" class="wm-input" @change="onOverviewChange" />
-            </label>
-            <label class="inline-field">方案
-              <el-select v-model="activePlanId" size="mini" filterable class="plan-select" @change="onActivePlanChange">
-                <el-option v-for="p in plans" :key="p.id" :label="p.planName || ('方案 ' + p.id)" :value="p.id" />
-              </el-select>
-            </label>
-            <button type="button" class="btn-ghost mini" @click="exportOverviewCsv"><i class="el-icon-download"></i> 导出</button>
-          </div>
+          <h3 class="card-title"><span class="bar"></span>流域断面 PA 报表</h3>
+          <span class="card-sub">点断面名进入单站计算 · 点日期格可改雨量并重算</span>
         </div>
 
         <div class="matrix-wrap">
           <table class="pa-matrix">
             <thead>
               <tr>
-                <th class="cell-station">断面 / 日期</th>
-                <th class="cell-part">分区</th>
-                <th v-for="d in overview.dates" :key="d" class="cell-day">
-                  {{ d.slice(5) }}<span class="weekday">{{ weekdayOf(d) }}</span>
+                <th class="cell-date" rowspan="2">日期</th>
+                <th
+                  v-for="g in overviewGroups"
+                  :key="'part-' + g.id"
+                  class="cell-part-hd"
+                  :colspan="g.stations.length"
+                  :style="g.partition ? partitionTagStyle(g.partition) : null"
+                >{{ g.name }}<em v-if="g.weight != null"> · {{ g.weight }}</em></th>
+                <th v-if="partAggs.length" class="cell-sum-hd" :colspan="partAggs.length">分区汇总</th>
+                <th class="cell-sum" rowspan="2">方案总 Pa</th>
+                <th class="cell-sum" rowspan="2">断面均值</th>
+              </tr>
+              <tr>
+                <th v-for="sec in overviewStations" :key="'sec-' + (sec.key || sec.code)" class="cell-sec" :title="sec.name + ' (' + sec.code + ')'">
+                  <button type="button" class="station-link" @click="openStationCalc(sec)">
+                    <b>{{ sec.name }}</b>
+                  </button>
                 </th>
-                <th class="cell-total">累计雨量</th>
+                <th v-for="p in partAggs" :key="'agg-hd-' + p.id" class="cell-sec sum">
+                  <b>{{ p.name }}</b>
+                  <em>{{ p.stationCount }} 站</em>
+                </th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="sec in overview.rows" :key="sec.id || sec.key">
-                <td class="cell-station">
-                  <button type="button" class="station-link" @click="openStationCalc(sec)">
-                    <i class="el-icon-s-marketing"></i>
-                    <span><b>{{ sec.name }}</b><em>{{ sec.code }}</em></span>
-                  </button>
+              <tr v-for="(d, di) in overview.dates" :key="d">
+                <td class="cell-date">{{ d.slice(5) }}<span class="weekday">{{ weekdayOf(d) }}</span></td>
+                <td
+                  v-for="sec in overviewStations"
+                  :key="(sec.key || sec.code) + '-' + d"
+                  class="cell-day cell-editable"
+                  :class="dayCellClass(sec, d)"
+                  :title="'点击改 ' + sec.name + ' ' + d + ' 日雨量（当前 ' + cellOf(sec, d).rain + ' mm）'"
+                  @click="openCellEdit(sec, cellOf(sec, d))"
+                >
+                  <div class="pa-num">{{ cellOf(sec, d).paValue }}</div>
+                  <div class="rain-num">雨 {{ cellOf(sec, d).rain }}<i v-if="isRainEdited(sec, d)" class="edited-dot"></i></div>
                 </td>
-                <td class="cell-part">
-                  <span v-if="partitionOfStation(sec.code)" class="part-tag" :style="partitionTagStyle(partitionOfStation(sec.code))">{{ partitionOfStation(sec.code).name }}</span>
-                  <span v-else class="pm-muted">未分区</span>
+                <td v-for="p in partAggs" :key="'agg-' + p.id + '-' + d" class="cell-day agg-cell">
+                  <div class="pa-num agg-pa">{{ aggCell(p, d).pa }}</div>
+                  <div class="rain-num">雨 {{ aggCell(p, d).rain }}</div>
                 </td>
-                <td v-for="cell in sec.rows" :key="cell.date" class="cell-day cell-editable"
-                  :class="{ 'rain-hit': cell.rain > 5, 'rain-edited': isRainEdited(sec, cell.date) }"
-                  :title="'点击改 ' + sec.name + ' ' + cell.date + ' 日雨量（当前 ' + cell.rain + ' mm）'"
-                  @click="openCellEdit(sec, cell)">
-                  <div class="pa-num">{{ cell.paValue }}</div>
-                  <div class="rain-num"><i class="el-icon-edit-outline"></i> 雨 {{ cell.rain }}<i v-if="isRainEdited(sec, cell.date)" class="edited-dot"></i></div>
+                <td class="cell-day total-cell">
+                  <div class="pa-num total-pa">{{ planTotals[di] ? planTotals[di].pa : '—' }}</div>
+                  <div class="rain-num">雨 {{ planTotals[di] ? planTotals[di].rain : '—' }}</div>
                 </td>
-                <td class="cell-total">
-                  <div class="pa-num">{{ sec.finalPa }}</div>
-                  <div class="rain-num">雨 {{ sec.totalRain }}</div>
-                </td>
-              </tr>
-
-              <!-- 分区加权汇总行 -->
-              <tr v-for="p in partAggs" :key="'agg-' + p.id" class="agg-row">
-                <td class="cell-station"><b>{{ p.name }} 汇总</b><em class="agg-meta">权重 {{ p.weight }} · {{ p.stationCount }} 站</em></td>
-                <td class="cell-part"><span class="part-tag" :style="partitionTagStyle(p)">{{ p.name }}</span></td>
-                <td v-for="c in p.rows" :key="'pc-' + c.date" class="cell-day">
-                  <div class="pa-num agg-pa">{{ c.pa }}</div>
-                  <div class="rain-num">雨 {{ c.rain }}</div>
-                </td>
-                <td class="cell-total">—</td>
-              </tr>
-              <!-- 方案总计行 -->
-              <tr class="total-row">
-                <td class="cell-station"><b>方案总 Pa</b></td>
-                <td class="cell-part">—</td>
-                <td v-for="(c, di) in planTotals" :key="'tot-' + di" class="cell-day">
-                  <div class="pa-num total-pa">{{ c.pa }}</div>
-                  <div class="rain-num">雨 {{ c.rain }}</div>
-                </td>
-                <td class="cell-total">—</td>
-              </tr>
-              <tr class="avg-row">
-                <td class="cell-station"><b>断面均值</b></td>
-                <td class="cell-part">—</td>
-                <td v-for="d in overview.dates" :key="'avg-' + d" class="cell-day">
+                <td class="cell-day avg-cell">
                   <div class="pa-num">{{ avgPaAt(d) }}</div>
                   <div class="rain-num">雨 {{ avgRainAt(d) }}</div>
                 </td>
-                <td class="cell-total">—</td>
+              </tr>
+              <tr class="foot-row">
+                <td class="cell-date">累计雨量</td>
+                <td v-for="sec in overviewStations" :key="'rain-' + (sec.key || sec.code)" class="cell-day">{{ sec.totalRain }}</td>
+                <td v-for="p in partAggs" :key="'agg-rain-' + p.id" class="cell-day">—</td>
+                <td class="cell-day">—</td>
+                <td class="cell-day">—</td>
+              </tr>
+              <tr class="foot-row">
+                <td class="cell-date">末期 Pa</td>
+                <td v-for="sec in overviewStations" :key="'pa-' + (sec.key || sec.code)" class="cell-day">
+                  <span class="pa-num">{{ sec.finalPa }}</span>
+                </td>
+                <td v-for="p in partAggs" :key="'agg-pa-' + p.id" class="cell-day">
+                  <span class="pa-num agg-pa">{{ p.rows && p.rows.length ? p.rows[p.rows.length - 1].pa : '—' }}</span>
+                </td>
+                <td class="cell-day">
+                  <span class="pa-num total-pa">{{ planTotals.length ? planTotals[planTotals.length - 1].pa : '—' }}</span>
+                </td>
+                <td class="cell-day">—</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <div class="legend-bar">
-          <span class="legend-dot pa"></span> 上行为 PA 值(mm)
-          <span class="legend-dot rain"></span> 下行为日雨量(mm)
-          <span class="legend-dot hit"></span> 雨量 &gt; 5mm 高亮
+          <span class="legend-dot pa"></span> 上为 PA(mm)
+          <span class="legend-dot rain"></span> 下为日雨量(mm)
+          <span class="legend-dot hit"></span> 雨量 &gt; 5mm
           <span class="legend-dot edited"></span> 已手动修改
-          <span class="legend-dot agg"></span> 分区/方案加权汇总
-          <span class="legend-sep"></span>
-          <span class="data-note"><i class="el-icon-info"></i> 演示数据：真实库暂无断面测站逐日雨情与 PA 表。分区 PA = 区内测站 Pa 加权平均 × 分区权重；方案总 Pa = 各分区求和。</span>
+          <span class="legend-dot agg"></span> 分区/方案汇总
         </div>
-      </div>
-
-      <!-- 内联改雨量编辑条（点单元格后在表上方出现，统一内联、不弹窗） -->
-      <div v-if="editingCell" class="inline-editor">
-        <i class="el-icon-edit"></i>
-        <span class="ie-meta">{{ editingCell.sec.name }} · {{ editingCell.cell.date }} · K={{ kFor(editingCell.cell.date) }}</span>
-        <span class="ie-label">日雨量(mm)</span>
-        <el-input-number v-model="editingCell.rain" :min="0" :precision="2" :step="0.5" size="mini" class="ie-input" />
-        <button type="button" class="btn-primary mini" @click="confirmCellRain">保存并重算</button>
-        <button v-if="isRainEdited(editingCell.sec, editingCell.cell.date)" type="button" class="btn-ghost mini" @click="resetCellRain">恢复演示值</button>
-        <button type="button" class="btn-ghost mini" @click="editingCell = null">取消</button>
       </div>
     </div>
 
@@ -235,86 +229,65 @@
       </div>
     </div>
 
-    <!-- ==================== 视图3：单站计算（保留原详细界面） ==================== -->
+    <!-- ==================== 视图3：单站计算 ==================== -->
     <div v-show="activeView === 'calc'" class="view-calc">
-      <div class="calc-hd">
-        <h3 class="card-title"><span class="bar"></span>单站 PA 详细计算 ·
-          <el-select v-model="calcStcd" size="mini" filterable class="detail-sec-select" @change="onCalcStcdChange">
-            <el-option v-for="s in allStationOptions" :key="s.code" :label="s.name" :value="s.code" />
-          </el-select>
-        </h3>
-        <button type="button" class="btn-ghost mini" @click="activeView = 'report'"><i class="el-icon-back"></i> 返回报表</button>
-      </div>
-
-      <div class="pa-config-grid">
-        <div class="hydro-card config-card">
-          <h3 class="card-title"><span class="bar"></span>计算对象</h3>
-          <p class="card-sub">按后端方案(planId) + 测站(stcd) 维度计算前期影响雨量 Pa</p>
-          <div class="form-grid">
-            <label class="field">
-              <span>PA 方案</span>
-              <el-select v-model="form.planId" size="mini" clearable filterable @change="onPlanChange">
-                <el-option v-for="p in plans" :key="p.id" :label="p.planName || ('方案 ' + p.id)" :value="p.id" />
-              </el-select>
-            </label>
-            <label class="field">
-              <span>测站</span>
-              <el-select v-model="form.stcd" size="mini" clearable filterable @change="onStationChange">
-                <el-option v-for="s in allStationOptions" :key="s.code" :label="s.name" :value="s.code" />
-              </el-select>
-            </label>
-            <label class="field">
-              <span>最大蓄水量 Wm (mm)</span>
-              <el-input-number v-model="form.wm" :min="0" :precision="2" :step="5" size="mini" class="field-input" />
-            </label>
-            <label class="field">
-              <span>初始 Pa (mm)</span>
-              <el-input-number v-model="form.initialPa" :min="0" :precision="2" :step="5" size="mini" class="field-input" :controls="false" />
-              <em class="field-tip">{{ form.initialPa === null ? '默认取 Wm / 2' : '手动指定' }}</em>
-            </label>
-          </div>
-          <div class="formula-note">
-            <i class="el-icon-info"></i>
-            <span>后端公式：<b>Pa<sub>今天</sub> = (Pa<sub>昨天</sub> + 日雨量) × K<sub>月</sub></b>，首次 Pa = Wm / 2；K 按月份取方案 k1~k12。</span>
+      <div class="hydro-card calc-config">
+        <div class="section-hd">
+          <h3 class="card-title"><span class="bar"></span>单站 PA 计算</h3>
+          <div class="section-tools">
+            <button v-if="result" type="button" class="btn-ghost" @click="resultVisible = true">查看结果</button>
+            <button type="button" class="btn-ghost" @click="activeView = 'report'"><i class="el-icon-back"></i> 返回报表</button>
           </div>
         </div>
-
-        <div class="hydro-card config-card">
-          <h3 class="card-title"><span class="bar"></span>逐月消退系数 K</h3>
-          <p class="card-sub">对应方案参数 k1~k12（1 月 → 12 月）</p>
-          <div class="k-grid">
-            <label v-for="(label, idx) in monthLabels" :key="label" class="k-cell">
-              <span>{{ label }}</span>
-              <el-input-number v-model="form.k12[idx]" :min="0" :max="1.5" :precision="3" :step="0.01" size="mini" :controls="false" class="k-input" />
-            </label>
-          </div>
-          <div class="k-actions">
-            <button type="button" class="btn-ghost mini" @click="form.k12 = defaultK12()">恢复默认</button>
-            <button type="button" class="btn-ghost mini" @click="applyPlanK">按方案载入</button>
-          </div>
+        <div class="calc-fields">
+          <label class="inline-field">方案
+            <el-select v-model="form.planId" size="mini" clearable filterable class="plan-select" @change="onPlanChange">
+              <el-option v-for="p in plans" :key="p.id" :label="p.planName || ('方案 ' + p.id)" :value="p.id" />
+            </el-select>
+          </label>
+          <label class="inline-field">测站
+            <el-select v-model="calcStcd" size="mini" filterable class="detail-sec-select" @change="onCalcStcdChange">
+              <el-option v-for="s in calcStationOptions" :key="s.code" :label="s.name" :value="s.code" />
+            </el-select>
+          </label>
+          <label class="inline-field">Wm(mm)
+            <el-input-number v-model="form.wm" :min="0" :precision="2" :step="5" size="mini" class="wm-input" />
+          </label>
+          <label class="inline-field">初始 Pa
+            <el-input-number v-model="form.initialPa" :min="0" :precision="2" :step="5" size="mini" class="wm-input" :controls="false" />
+          </label>
+          <label class="inline-field">起始日期
+            <el-date-picker v-model="form.startDate" type="date" size="mini" value-format="yyyy-MM-dd" format="yyyy-MM-dd" class="date-picker" @change="onDateRangeChange" />
+          </label>
+          <label class="inline-field">天数
+            <el-input-number v-model="form.days" :min="1" :max="60" size="mini" class="days-input" @change="onDateRangeChange" />
+          </label>
         </div>
+        <div class="k-bar">
+          <span class="k-bar-label">消退系数 K</span>
+          <label v-for="(label, idx) in monthLabels" :key="label" class="k-cell">
+            <span>{{ label }}</span>
+            <el-input-number v-model="form.k12[idx]" :min="0" :max="1.5" :precision="3" :step="0.01" size="mini" :controls="false" class="k-input" />
+          </label>
+          <button type="button" class="btn-ghost" @click="form.k12 = defaultK12()">恢复默认</button>
+          <button type="button" class="btn-ghost" @click="applyPlanK">按方案载入</button>
+        </div>
+        <p class="formula-note">Pa<sub>今天</sub> = (Pa<sub>昨天</sub> + 日雨量) × K<sub>月</sub>，首次 Pa 默认 Wm / 2。</p>
       </div>
 
       <div class="hydro-card section-card">
         <div class="section-hd">
-          <div>
-            <h3 class="card-title"><span class="bar"></span>逐日雨量录入</h3>
-            <p class="card-sub">08-08 制日雨量，可编辑；Pa 按日期逐日递推</p>
-          </div>
+          <h3 class="card-title"><span class="bar"></span>逐日雨量</h3>
           <div class="section-tools">
-            <label class="inline-field">起始日期
-              <el-date-picker v-model="form.startDate" type="date" size="mini" value-format="yyyy-MM-dd" format="yyyy-MM-dd" class="date-picker" @change="onDateRangeChange" />
-            </label>
-            <label class="inline-field">天数
-              <el-input-number v-model="form.days" :min="1" :max="60" size="mini" class="days-input" @change="onDateRangeChange" />
-            </label>
-            <button type="button" class="btn-ghost mini" @click="fillDemoRain">填入演示雨量</button>
+            <button type="button" class="btn-ghost" @click="fillDemoRain">填入演示雨量</button>
+            <button type="button" class="btn-ghost" @click="addRainRow"><i class="el-icon-plus"></i> 添加一天</button>
             <button type="button" class="btn-primary" :disabled="computing" @click="calculate"><i class="el-icon-cpu"></i> 计算 Pa</button>
           </div>
         </div>
-        <el-table :data="form.rainRows" size="mini" height="220" stripe class="rain-table">
+        <div class="rain-table-wrap">
+        <el-table :data="form.rainRows" size="mini" stripe class="rain-table">
           <el-table-column type="index" label="序" width="50" />
-          <el-table-column prop="date" label="日期" width="130">
+          <el-table-column prop="date" label="日期" width="150">
             <template slot-scope="scope">
               <el-date-picker v-model="form.rainRows[scope.$index].date" type="date" size="mini" value-format="yyyy-MM-dd" format="yyyy-MM-dd" class="cell-date" />
             </template>
@@ -336,20 +309,54 @@
             </template>
           </el-table-column>
         </el-table>
-        <button type="button" class="add-row" @click="addRainRow"><i class="el-icon-plus"></i> 添加一天</button>
+        </div>
       </div>
+    </div>
+    </div>
 
+    <el-dialog
+      :visible="!!editingCell"
+      title="修改日雨量"
+      width="420px"
+      append-to-body
+      :z-index="13000"
+      custom-class="hydro-light-dialog"
+      @close="editingCell = null"
+    >
+      <div v-if="editingCell" class="rain-edit-form">
+        <div class="rain-edit-meta">{{ editingCell.sec.name }} · {{ editingCell.cell.date }} · K={{ kFor(editingCell.cell.date) }}</div>
+        <label class="inline-field">日雨量(mm)
+          <el-input-number v-model="editingCell.rain" :min="0" :precision="2" :step="0.5" size="mini" class="ie-input" />
+        </label>
+      </div>
+      <span slot="footer" class="dialog-footer">
+        <el-button v-if="editingCell && isRainEdited(editingCell.sec, editingCell.cell.date)" size="mini" @click="resetCellRain">恢复演示值</el-button>
+        <el-button size="mini" @click="editingCell = null">取消</el-button>
+        <el-button size="mini" type="primary" @click="confirmCellRain">保存并重算</el-button>
+      </span>
+    </el-dialog>
+
+    <el-dialog
+      :visible.sync="resultVisible"
+      :title="(calcStationName || '单站') + ' · PA 计算结果'"
+      width="920px"
+      top="4vh"
+      append-to-body
+      :z-index="13000"
+      custom-class="hydro-light-dialog pa-result-dialog"
+      @opened="onResultOpened"
+    >
       <template v-if="result">
         <div class="summary-grid">
-          <div class="hydro-card"><div class="s-label">初始 Pa (mm)</div><div class="s-value dark">{{ result.initialPa }}</div><div class="s-sub">Wm / 2 或手动值</div></div>
-          <div class="hydro-card"><div class="s-label">末期 Pa (mm)</div><div class="s-value sky">{{ result.finalPa }}</div><div class="s-sub">末日计算结果</div></div>
-          <div class="hydro-card"><div class="s-label">过程最大 Pa (mm)</div><div class="s-value rose">{{ result.maxPa }}</div><div class="s-sub">全序列峰值</div></div>
-          <div class="hydro-card"><div class="s-label">累计雨量 (mm)</div><div class="s-value dark">{{ result.totalRain }}</div><div class="s-sub">共 {{ result.rows.length }} 天</div></div>
+          <div class="hydro-card"><div class="s-label">初始 Pa (mm)</div><div class="s-value dark">{{ result.initialPa }}</div></div>
+          <div class="hydro-card"><div class="s-label">末期 Pa (mm)</div><div class="s-value sky">{{ result.finalPa }}</div></div>
+          <div class="hydro-card"><div class="s-label">过程最大 Pa (mm)</div><div class="s-value rose">{{ result.maxPa }}</div></div>
+          <div class="hydro-card"><div class="s-label">累计雨量 (mm)</div><div class="s-value dark">{{ result.totalRain }}</div></div>
         </div>
         <div class="hydro-card chart-card">
           <div class="section-hd">
             <h3 class="card-title"><span class="bar"></span>Pa 过程线与日雨量</h3>
-            <button type="button" class="btn-ghost mini" @click="exportCsv"><i class="el-icon-download"></i> 导出 CSV</button>
+            <button type="button" class="btn-ghost" @click="exportCsv"><i class="el-icon-download"></i> 导出 CSV</button>
           </div>
           <div ref="chartRef" class="pa-chart"></div>
         </div>
@@ -358,7 +365,7 @@
             <h3 class="card-title"><span class="bar"></span>逐日计算明细</h3>
             <span class="detail-hint">Pa<sub>今天</sub> = (Pa<sub>昨天</sub> + 雨量) × K</span>
           </div>
-          <el-table :data="result.rows" size="mini" height="300" stripe>
+          <el-table :data="result.rows" size="mini" height="200" stripe>
             <el-table-column prop="date" label="日期" width="120" />
             <el-table-column prop="monthLabel" label="月份" width="70" />
             <el-table-column prop="yesterdayPa" label="前日 Pa" width="100" />
@@ -370,13 +377,13 @@
             </el-table-column>
           </el-table>
         </div>
-        <div class="save-bar">
-          <span class="save-tip">{{ saveTip }}</span>
-          <button type="button" class="btn-ghost mini" :disabled="saving" @click="saveToBackend"><i class="el-icon-upload"></i> {{ saving ? '保存中...' : '保存结果到后端' }}</button>
-        </div>
       </template>
-      <div v-else class="empty-tip">配置参数与逐日雨量后，点击「计算 Pa」查看结果</div>
-    </div>
+      <span slot="footer" class="dialog-footer">
+        <span class="save-tip">{{ saveTip }}</span>
+        <el-button size="mini" :disabled="saving" @click="saveToBackend">{{ saving ? '保存中...' : '保存结果到后端' }}</el-button>
+        <el-button size="mini" type="primary" @click="resultVisible = false">关闭</el-button>
+      </span>
+    </el-dialog>
 
     <!-- ============ 测站选择：搜索穿梭框（站点多时按断面筛选） ============ -->
     <el-dialog :visible.sync="pickerVisible" width="780px" :close-on-click-modal="false"
@@ -460,13 +467,14 @@ export default {
         planId: null,
         stcd: this.activeStcd || '',
         wm: 80,
-        initialPa: null,
+        initialPa: 40,
         k12: defaultK12(),
         startDate,
         days: 15,
         rainRows: dates.map((date, i) => ({ date, rain: rains[i] }))
       },
       result: null,
+      resultVisible: false,
       chart: null,
       computing: false,
       saving: false,
@@ -485,7 +493,10 @@ export default {
         this.stations.forEach((b) => {
           ;(b.stations || []).forEach((s) => {
             const code = s.code || s.stcd
-            if (code) opts.push({ code, name: (b.name || '') + ' / ' + (s.name || code) })
+            if (!code) return
+            const stName = s.name || code
+            const basinName = b.name || ''
+            opts.push({ code, name: basinName && basinName !== stName ? (basinName + ' · ' + stName) : stName })
           })
         })
         if (!opts.length) {
@@ -507,6 +518,54 @@ export default {
         if (list.length) groups.push({ name: b.name || b.code, stations: list })
       })
       return groups
+    },
+    overviewGroups() {
+      const rows = this.overview.rows || []
+      const plan = this.plans.find((p) => String(p.id) === String(this.activePlanId))
+      const parts = (plan && plan.partitions) || []
+      const used = {}
+      const groups = []
+      parts.forEach((p) => {
+        const stations = rows.filter((sec) => {
+          const hit = this.partitionOfStation(sec.code)
+          return hit && String(hit.id) === String(p.id)
+        })
+        stations.forEach((s) => { used[s.key || s.code] = true })
+        if (!stations.length) return
+        groups.push({
+          id: p.id,
+          name: p.name || '分区',
+          weight: p.weight,
+          partition: p,
+          stations
+        })
+      })
+      const rest = rows.filter((sec) => !used[sec.key || sec.code])
+      if (rest.length) {
+        groups.push({
+          id: 'none',
+          name: '未分区',
+          weight: null,
+          partition: null,
+          stations: rest
+        })
+      }
+      return groups
+    },
+    overviewStations() {
+      return this.overviewGroups.reduce((list, g) => list.concat(g.stations), [])
+    },
+    calcStationOptions() {
+      const rows = this.overview.rows || []
+      if (rows.length) {
+        return rows.map((r) => ({ code: r.code || r.key, name: r.name || r.code || r.key }))
+      }
+      return this.allStationOptions
+    },
+    calcStationName() {
+      const code = this.calcStcd || this.form.stcd
+      const hit = this.calcStationOptions.find((s) => s.code === code) || this.allStationOptions.find((s) => s.code === code)
+      return hit ? hit.name : (code || '')
     },
     transferData() {
       const filter = this.pickerGroupFilter
@@ -530,8 +589,11 @@ export default {
     activeStcd(val) {
       if (val && !this.form.stcd) this.form.stcd = val
     },
-    result() {
-      this.$nextTick(() => this.renderChart())
+    activePlanId(val) {
+      if (val && !this.form.planId) this.form.planId = val
+    },
+    resultVisible(val) {
+      if (val) this.$nextTick(() => this.renderChart())
     }
   },
   created() {
@@ -612,7 +674,21 @@ export default {
       const ov = this.overview.overrides[key]
       return !!(ov && Object.prototype.hasOwnProperty.call(ov, date))
     },
+    cellOf(sec, date) {
+      return ((sec && sec.rows) || []).find((r) => r.date === date) || { date, paValue: '—', rain: '—' }
+    },
+    aggCell(part, date) {
+      return ((part && part.rows) || []).find((r) => r.date === date) || { date, pa: '—', rain: '—' }
+    },
+    dayCellClass(sec, date) {
+      const cell = this.cellOf(sec, date)
+      return {
+        'rain-hit': Number(cell.rain) > 5,
+        'rain-edited': this.isRainEdited(sec, date)
+      }
+    },
     openCellEdit(sec, cell) {
+      if (!cell || !cell.date) return
       this.editingCell = { sec, cell, rain: cell.rain }
     },
     confirmCellRain() {
@@ -898,26 +974,50 @@ export default {
       this.$set(part, 'stations', [])
     },
     // ---------- 单站计算 ----------
-    openStationCalc(sec) {
-      this.calcStcd = sec.code || sec.key
+    switchPaView(key) {
+      this.activeView = key
+      if (key === 'calc') this.prepareCalcForm()
+    },
+    prepareCalcForm() {
+      if (!this.form.planId && this.activePlanId) this.form.planId = this.activePlanId
+      this.form.startDate = this.overview.startDate
+      this.form.days = this.overview.days
+      this.form.wm = this.overview.wm
+      const plan = this.plans.find((p) => String(p.id) === String(this.form.planId))
+      if (plan) {
+        if (plan.wm != null) this.form.wm = plan.wm
+        if (plan.initialPa != null) this.form.initialPa = plan.initialPa
+        else this.form.initialPa = Math.round((Number(this.form.wm) / 2) * 100) / 100
+        if (Array.isArray(plan.k12) && plan.k12.length === 12) this.form.k12 = plan.k12.slice()
+      } else if (this.form.initialPa == null || this.form.initialPa === '') {
+        this.form.initialPa = Math.round((Number(this.form.wm) / 2) * 100) / 100
+      }
+      if (!this.calcStcd) {
+        const first = (this.overview.rows || [])[0]
+        this.calcStcd = (first && (first.code || first.key)) || this.activeStcd || ''
+      }
       this.form.stcd = this.calcStcd
-      this.form.planId = this.activePlanId
-      this.onPlanChange(this.activePlanId)
-      const secRow = this.overview.rows.find((r) => (r.key || sectionKeyOf(r)) === (sec.key || sectionKeyOf(sec)))
-      if (secRow) {
-        this.form.startDate = this.overview.startDate
-        this.form.days = this.overview.days
-        this.form.wm = this.overview.wm
+      this.syncCalcRainFromOverview()
+      this.result = null
+      this.resultVisible = false
+    },
+    syncCalcRainFromOverview() {
+      const code = this.calcStcd || this.form.stcd
+      const secRow = (this.overview.rows || []).find((r) => (r.code || r.id || r.key) === code)
+      if (secRow && secRow.rows && secRow.rows.length) {
         this.form.rainRows = secRow.rows.map((r) => ({ date: r.date, rain: r.rain }))
       }
-      this.result = null
+    },
+    openStationCalc(sec) {
+      this.calcStcd = sec.code || sec.key
+      this.prepareCalcForm()
       this.activeView = 'calc'
     },
     onCalcStcdChange(code) {
       this.form.stcd = code
-      const secRow = this.overview.rows.find((r) => (r.code || r.id) === code)
-      if (secRow) this.form.rainRows = secRow.rows.map((r) => ({ date: r.date, rain: r.rain }))
+      this.syncCalcRainFromOverview()
       this.result = null
+      this.resultVisible = false
     },
     monthLabelOf(date) {
       const m = monthOf(date)
@@ -993,8 +1093,9 @@ export default {
           wm: this.form.wm,
           k12: this.form.k12,
           rainRows: this.form.rainRows.map((r) => ({ date: r.date, rain: r.rain })),
-          initialPa: this.form.initialPa
+          initialPa: this.form.initialPa == null || this.form.initialPa === '' ? null : this.form.initialPa
         })
+        this.resultVisible = true
         this.$message && this.$message.success(`计算完成，共 ${this.result.rows.length} 天`)
       } catch (e) {
         this.$message && this.$message.error('PA 计算失败：' + (e && e.message))
@@ -1002,9 +1103,20 @@ export default {
         this.computing = false
       }
     },
+    onResultOpened() {
+      this.$nextTick(() => {
+        this.renderChart()
+        this.resize()
+      })
+    },
     renderChart() {
-      if (!this.result || !this.$refs.chartRef) return
-      if (!this.chart) this.chart = echarts.init(this.$refs.chartRef)
+      const el = this.$refs.chartRef
+      if (!this.result || !el) return
+      if (this.chart) {
+        this.chart.dispose()
+        this.chart = null
+      }
+      this.chart = echarts.init(el)
       const rows = this.result.rows
       const x = rows.map((r) => r.date && r.date.slice(5))
       const rain = rows.map((r) => r.rain)
@@ -1086,181 +1198,260 @@ export default {
 <style type="text/scss" lang="scss" scoped>
 @import './tab-common.scss';
 
-/* ===== 顶层 TAB ===== */
-.pa-tabs { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }
+.pa-tab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+}
+
+.pa-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 14px;
+  background: #f7fafc;
+  border-bottom: 1px solid #d5e2ee;
+  color: #475569;
+  font-size: 12px;
+}
+.pa-toolbar-hint { margin-left: auto; font-size: 11px; color: #64748b; }
+
+.pa-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 12px;
+  background: #fff;
+  border-bottom: 1px solid #d5e2ee;
+}
 .pa-tab-btn {
   appearance: none; border: 0; border-bottom: 2px solid transparent; background: transparent;
-  color: #64748b; font-size: 13px; font-weight: 600; padding: 10px 16px; cursor: pointer;
-  i { margin-right: 5px; }
+  color: #475569; font-size: 13px; font-weight: 500; height: 36px; padding: 0 12px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
   &:hover { color: #0284c7; }
-  &.active { color: #0284c7; border-bottom-color: #0284c7; }
+  &.active { color: #0284c7; font-weight: 700; border-bottom-color: #0284c7; }
 }
-.pa-tabs-spacer { flex: 1 1 auto; }
-.pa-tabs-hint { font-size: 11px; color: #94a3b8; }
 
-/* ===== 总览矩阵 ===== */
-.overview-card { margin-bottom: 14px; }
-.section-hd { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-.section-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.inline-field { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #475569; }
+.pa-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 12px 16px;
+}
+.pa-body.is-report,
+.pa-body.is-calc {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.view-report {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.overview-card {
+  margin-bottom: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  .section-hd { flex: 0 0 auto; }
+}
+.section-hd { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.section-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.inline-field { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; white-space: nowrap; }
 .date-picker { width: 140px; }
 .days-input { width: 90px; }
 .wm-input { width: 96px; }
-.plan-select { width: 150px; }
-.mini { padding: 5px 10px; font-size: 11px; }
+.plan-select { width: 160px; }
+.mini { padding: 0 10px; font-size: 12px; }
 
-.matrix-wrap { width: 100%; overflow: auto; max-height: 520px; }
+.matrix-wrap { width: 100%; flex: 1 1 auto; min-height: 0; overflow: auto; }
 .pa-matrix {
-  border-collapse: separate; border-spacing: 0; width: 100%; font-size: 11px;
+  border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 11px;
+
+  th, td {
+    padding: 4px 6px;
+    text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #eef2f6;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
   thead th {
-    position: sticky; top: 0; z-index: 3; background: #f8fafc;
-    padding: 7px 6px; color: #475569; font-weight: 700; text-align: center;
-    border-bottom: 1px solid #e2e8f0; white-space: nowrap;
+    position: sticky;
+    z-index: 3;
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
   }
-  th.cell-station, td.cell-station {
-    position: sticky; left: 0; z-index: 2; min-width: 150px; max-width: 150px;
-    text-align: left; background: #fff; border-right: 1px solid #e2e8f0;
+  thead tr:first-child th { top: 0; }
+  thead tr:nth-child(2) th { top: 28px; }
+
+  th.cell-date, td.cell-date {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    min-width: 72px;
+    background: #fff;
+    font-weight: 600;
+    color: #334155;
   }
-  thead th.cell-station { z-index: 4; background: #f8fafc; }
-  th.cell-part, td.cell-part { min-width: 78px; max-width: 78px; background: #fff; border-right: 1px solid #e2e8f0; text-align: center; }
-  thead th.cell-part { z-index: 3; background: #f8fafc; }
-  th.cell-total, td.cell-total { min-width: 88px; background: #f8fafc; }
-  thead th.cell-total { z-index: 3; }
-  td { padding: 5px 6px; text-align: center; border-bottom: 1px solid #f1f5f9; border-right: 1px solid #f8fafc; white-space: nowrap; }
+  thead th.cell-date { z-index: 5; background: #f8fafc; }
+
+  th.cell-part-hd {
+    height: 28px;
+    em { font-style: normal; font-weight: 500; opacity: .8; }
+  }
+  th.cell-sum-hd, th.cell-sum { background: #f8fafc; }
+  th.cell-sec {
+    min-width: 92px;
+    max-width: 108px;
+    white-space: normal;
+    background: #f8fafc;
+    &.sum { background: #f5f3ff; }
+  }
+
   tbody tr:hover td { background: #f0f9ff; }
-  tbody tr:hover td.cell-station { background: #f0f9ff; }
-  .weekday { display: block; font-size: 9px; font-weight: 400; color: #94a3b8; }
+  tbody tr:hover td.cell-date { background: #f0f9ff; }
+  .weekday { display: block; font-size: 10px; font-weight: 400; color: #94a3b8; }
+  .cell-day { min-width: 64px; }
   .cell-day.rain-hit { background: #fff7ed; }
-  .cell-day.cell-editable { cursor: pointer; position: relative;
+  .cell-day.cell-editable { cursor: pointer;
     &:hover { background: #e0f2fe; box-shadow: inset 0 0 0 1px #7dd3fc; }
   }
   .cell-day.rain-edited { background: #f5f3ff; }
+  .agg-cell { background: #faf5ff; }
+  .total-cell { background: #fff7ed; }
+  .avg-cell { background: #f8fafc; }
   .pa-num { font-family: Consolas, Monaco, monospace; font-weight: 700; color: #7c3aed; font-size: 12px; }
   .rain-num { font-family: Consolas, Monaco, monospace; color: #0284c7; font-size: 10px; margin-top: 1px;
-    i.el-icon-edit-outline { font-size: 9px; opacity: .55; margin-right: 1px; }
     .edited-dot { display: inline-block; width: 5px; height: 5px; background: #f59e0b; border-radius: 50%; margin-left: 3px; vertical-align: middle; }
   }
-  .avg-row td { background: #f8fafc; font-weight: 600; }
-  .avg-row td.cell-station, .avg-row td.cell-part { background: #f8fafc; }
-  .agg-row td { background: #faf5ff; }
-  .agg-row td.cell-station, .agg-row td.cell-part { background: #faf5ff; }
   .agg-pa { color: #6d28d9; }
-  .agg-meta { display: block; font-style: normal; font-size: 9px; color: #94a3b8; font-weight: 400; }
-  .total-row td { background: #fff7ed; font-weight: 700; }
-  .total-row td.cell-station, .total-row td.cell-part { background: #fff7ed; }
-  .total-pa { color: #c2410c; font-size: 13px; }
+  .total-pa { color: #c2410c; }
+  .foot-row td { background: #f8fafc; font-weight: 600; }
+  .foot-row td.cell-date { background: #f8fafc; }
 }
 .station-link {
   appearance: none; border: 0; background: transparent; cursor: pointer;
-  display: flex; align-items: center; gap: 7px; padding: 0; color: inherit; text-align: left;
-  i { color: #0284c7; font-size: 14px; }
-  span { min-width: 0; }
-  b { display: block; font-size: 11px; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  em { display: block; font-style: normal; font-size: 9px; color: #94a3b8; }
+  display: block; width: 100%; padding: 0; color: inherit; text-align: center;
+  b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 11px; color: #0f172a; line-height: 1.25; }
+  em { display: block; font-style: normal; font-size: 10px; color: #94a3b8; }
   &:hover b { color: #0284c7; text-decoration: underline; }
 }
-.part-tag { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 600; }
-.legend-bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 10px; font-size: 10px; color: #64748b; }
-.legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+.part-tag { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+.legend-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 11px; color: #64748b; flex: 0 0 auto; }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block;
   &.pa { background: #7c3aed; } &.rain { background: #0284c7; } &.hit { background: #fb923c; } &.edited { background: #f59e0b; } &.agg { background: #6d28d9; }
 }
-.legend-sep { width: 1px; height: 12px; background: #cbd5e1; margin: 0 3px; }
-.data-note { color: #94a3b8; i { margin-right: 3px; } }
 
-/* ===== 内联改雨量编辑条 ===== */
-.inline-editor {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 10px 14px; margin: -6px 0 14px;
-  background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; font-size: 12px; color: #0c4a6e;
-  > i { font-size: 15px; color: #0284c7; }
-  .ie-meta { font-weight: 600; }
-  .ie-label { color: #475569; }
-  .ie-input { width: 140px; }
-}
+.rain-edit-form { display: flex; flex-direction: column; gap: 10px; }
+.rain-edit-meta { font-size: 12px; color: #334155; font-weight: 600; }
+.ie-input { width: 140px; }
 
-/* ===== 方案管理 ===== */
-.plan-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px; align-items: start; }
+.plan-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 10px; align-items: start; }
 @media (max-width: 1100px) { .plan-layout { grid-template-columns: 1fr; } }
-.plan-list-card { padding-bottom: 14px; }
+.plan-list-card { padding-bottom: 10px; }
 .plan-list { display: flex; flex-direction: column; gap: 4px; max-height: 560px; overflow: auto; }
 .plan-item {
-  appearance: none; border: 1px solid transparent; background: #f8fafc; border-radius: 8px;
-  padding: 9px 11px; cursor: pointer; text-align: left; position: relative; color: #334155;
+  appearance: none; border: 1px solid transparent; background: #f8fafc; border-radius: 4px;
+  padding: 7px 10px; cursor: pointer; text-align: left; position: relative; color: #334155;
   &:hover { background: #f0f9ff; }
   &.active { background: #e0f2fe; border-color: #7dd3fc; }
   .pi-name { display: block; font-size: 12px; font-weight: 600; }
-  .pi-meta { display: block; font-size: 10px; color: #94a3b8; margin-top: 2px; }
-  .pi-active { position: absolute; top: 9px; right: 9px; color: #0284c7; }
+  .pi-meta { display: block; font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .pi-active { position: absolute; top: 8px; right: 8px; color: #0284c7; }
 }
-.plan-sync-hint { margin-top: 12px; font-size: 10px; color: #94a3b8; line-height: 1.5; }
+.plan-sync-hint { margin-top: 8px; font-size: 11px; color: #94a3b8; line-height: 1.5; }
 .plan-sync-btn { margin-top: 6px; width: 100%; }
-.plan-edit-card { min-height: 320px; }
+.plan-edit-card { min-height: 280px; }
 .plan-empty-card { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; gap: 8px;
-  i { font-size: 36px; } p { font-size: 13px; }
+  i { font-size: 22px; } p { font-size: 13px; }
 }
-.pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475569;
   em { color: #ef4444; font-style: normal; }
 }
 .field > span { font-weight: 600; }
 .field-input, .k-input { width: 100%; }
-.field-tip { font-size: 10px; color: #94a3b8; font-style: normal; }
-.sub-block { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e2e8f0; }
-.sub-hd { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;
+.field-tip { font-size: 11px; color: #94a3b8; font-style: normal; }
+.sub-block { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e2e8f0; }
+.sub-hd { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px;
   h4 { margin: 0; font-size: 13px; color: #0f172a; i { color: #0284c7; margin-right: 5px; } }
 }
-.sub-note { font-size: 11px; color: #64748b; margin: 0 0 10px; line-height: 1.5; }
-.k-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.sub-note { font-size: 12px; color: #64748b; margin: 0 0 8px; line-height: 1.5; }
+.k-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 .k-cell { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: #64748b; }
-.partition-list { display: flex; flex-direction: column; gap: 10px; }
-.partition-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; background: #fcfdff; }
-.pc-hd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.partition-list { display: flex; flex-direction: column; gap: 8px; }
+.partition-card { border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; background: #fcfdff; }
+.pc-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .pc-index { font-size: 12px; font-weight: 700; color: #0284c7; white-space: nowrap; }
 .pc-name { width: 140px; }
-.pc-weight-label { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #475569; }
+.pc-weight-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #475569; }
 .pc-weight { width: 90px; }
-.pc-count { font-size: 10px; color: #94a3b8; }
+.pc-count { font-size: 11px; color: #94a3b8; }
 .pc-stations { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .pc-station-tags { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; min-width: 200px; }
-.st-tag { padding: 3px 7px; border-radius: 10px; background: #e0f2fe; color: #0369a1; font-size: 10px; white-space: nowrap;
+.st-tag { padding: 2px 7px; border-radius: 4px; background: #e0f2fe; color: #0369a1; font-size: 11px; white-space: nowrap;
   &.more { background: #f1f5f9; color: #64748b; }
 }
 .pc-station-ops { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-.pm-op { appearance: none; border: 0; background: transparent; color: #0284c7; cursor: pointer; font-size: 11px; padding: 2px 5px;
+.pm-op { appearance: none; border: 0; background: transparent; color: #0284c7; cursor: pointer; font-size: 12px; padding: 2px 5px;
   &:hover { text-decoration: underline; }
   &.danger { color: #ef4444; }
 }
-.pm-muted { color: #94a3b8; font-size: 11px; }
-.pm-empty { padding: 20px; text-align: center; color: #94a3b8; font-size: 12px; }
+.pm-muted { color: #94a3b8; font-size: 12px; }
+.pm-empty { padding: 16px; text-align: center; color: #94a3b8; font-size: 12px; }
 
-/* ===== 单站计算 ===== */
-.calc-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
-.detail-sec-select { width: 280px; }
-.pa-config-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; margin-bottom: 14px; }
-@media (max-width: 1100px) { .pa-config-grid { grid-template-columns: 1fr; } }
-.config-card { min-height: 190px; }
-.formula-note { margin-top: 14px; padding: 8px 10px; border-radius: 8px; background: #f0f9ff; color: #0c4a6e; font-size: 11px; line-height: 1.6; i { margin-right: 4px; } }
-.k-actions { display: flex; gap: 8px; margin-top: 14px; }
-.section-card { margin-bottom: 14px; }
+.view-calc { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; }
+.calc-config { margin-bottom: 0; flex: 0 0 auto; }
+.calc-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 8px;
+}
+.calc-fields .plan-select { width: 168px; }
+.calc-fields .detail-sec-select { width: 200px; }
+.calc-fields .wm-input { width: 96px; }
+.calc-fields .date-picker { width: 140px; }
+.calc-fields .days-input { width: 90px; }
+.detail-sec-select { width: 200px; }
+.k-bar {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px;
+  padding-top: 4px;
+}
+.k-bar-label { font-size: 12px; font-weight: 600; color: #475569; margin-right: 4px; padding-bottom: 6px; }
+.k-bar .k-cell { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #64748b; width: 64px; }
+.formula-note { margin: 8px 0 0; font-size: 12px; color: #64748b; }
+.section-card { margin-bottom: 0; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.section-card .section-hd { flex: 0 0 auto; }
+.rain-table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .rain-table { width: 100%; }
-.cell-date { width: 120px; }
+.cell-date.el-date-editor, .rain-table .cell-date { width: 130px; }
 .row-del { appearance: none; border: 0; background: transparent; color: #94a3b8; cursor: pointer; font-size: 13px; &:hover { color: #ef4444; } }
-.add-row { margin-top: 8px; appearance: none; border: 1px dashed #cbd5e1; background: #fff; color: #0284c7; border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer; &:hover { border-color: #7dd3fc; background: #f0f9ff; } }
-.summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
 @media (max-width: 1000px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
 .s-label { font-size: 12px; color: #64748b; }
-.s-value { margin-top: 6px; font-size: 24px; font-weight: 700; font-family: Consolas, Monaco, monospace;
+.s-value { margin-top: 4px; font-size: 20px; font-weight: 700; font-family: Consolas, Monaco, monospace;
   &.dark { color: #0f172a; } &.sky { color: #0284c7; } &.rose { color: #e11d48; }
 }
-.s-sub { margin-top: 4px; font-size: 11px; color: #94a3b8; }
-.chart-card { margin-bottom: 14px; }
-.pa-chart { height: 340px; width: 100%; }
-.table-wrap { margin-bottom: 14px; }
+.chart-card { margin-bottom: 10px; }
+.pa-chart { height: 200px; width: 100%; }
+.table-wrap { margin-bottom: 0; }
 .detail-hint { font-size: 11px; color: #94a3b8; }
 .pa-val { color: #7c3aed; font-family: Consolas, Monaco, monospace; }
-.save-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px; }
-.save-tip { font-size: 11px; color: #94a3b8; }
-.empty-tip { padding: 40px; text-align: center; color: #94a3b8; font-size: 13px; }
+.save-tip { font-size: 11px; color: #94a3b8; margin-right: auto; }
 </style>
 
 <style lang="scss">
@@ -1301,5 +1492,36 @@ export default {
   .el-transfer-panel__item.el-checkbox { color: #334155; }
   .el-transfer-panel__item:hover { color: #0284c7; }
   .el-transfer-panel__filter .el-input__inner { border-radius: 8px; }
+}
+
+.rain-edit-form { display: flex; flex-direction: column; gap: 10px; }
+.rain-edit-meta { font-size: 12px; color: #334155; font-weight: 600; }
+
+.el-dialog.pa-result-dialog {
+  margin-top: 4vh !important;
+  .el-dialog__body { max-height: calc(92vh - 108px); }
+}
+.pa-result-dialog {
+  .dialog-footer { display: flex; align-items: center; gap: 8px; width: 100%; }
+  .save-tip { flex: 1 1 auto; text-align: left; }
+  .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .s-label { font-size: 12px; color: #64748b; }
+  .s-value { margin-top: 4px; font-size: 20px; font-weight: 700; font-family: Consolas, Monaco, monospace;
+    &.dark { color: #0f172a; } &.sky { color: #0284c7; } &.rose { color: #e11d48; }
+  }
+  .hydro-card {
+    background: #fff; border: 1px solid #d5e2ee; border-radius: 6px; padding: 10px 12px;
+  }
+  .section-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .card-title { margin: 0; font-size: 13px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px; }
+  .card-title .bar { width: 3px; height: 13px; background: #0284c7; display: inline-block; }
+  .btn-ghost {
+    appearance: none; border: 1px solid #d5e2ee; background: #fff; color: #475569;
+    font-size: 12px; font-weight: 600; border-radius: 4px; height: 28px; padding: 0 10px; cursor: pointer;
+  }
+  .pa-chart { height: 200px; width: 100%; }
+  .chart-card, .table-wrap { margin-bottom: 8px; }
+  .detail-hint { font-size: 11px; color: #94a3b8; }
+  .pa-val { color: #7c3aed; font-family: Consolas, Monaco, monospace; }
 }
 </style>

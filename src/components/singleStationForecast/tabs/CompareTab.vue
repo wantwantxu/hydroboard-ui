@@ -5,8 +5,8 @@
         <label>历史场次</label>
         <el-select
           :value="eventId"
-          size="small"
-          style="min-width:320px"
+          size="mini"
+          style="min-width:240px"
           popper-class="hydro-light-select"
           @change="$emit('event-change', $event)"
         >
@@ -45,7 +45,8 @@ export default {
   name: 'CompareTab',
   props: {
     eventId: { type: String, default: '' },
-    events: { type: Array, default: () => [] }
+    events: { type: Array, default: () => [] },
+    active: { type: Boolean, default: false }
   },
   data() {
     return { chart: null }
@@ -67,6 +68,12 @@ export default {
       handler() {
         this.$nextTick(() => this.render())
       }
+    },
+    active(val) {
+      if (val) this.$nextTick(() => {
+        this.render()
+        this.resize()
+      })
     }
   },
   mounted() {
@@ -108,25 +115,26 @@ export default {
 @import './tab-common.scss';
 
 .head-card {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 14px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px;
 }
-.left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-  label { font-size: 12px; font-weight: 700; color: #334155; }
+.left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  label { font-size: 12px; font-weight: 600; color: #334155; }
 }
 .right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .grade {
   font-size: 12px; font-weight: 700; color: #fff; background: #059669;
-  border-radius: 8px; padding: 6px 12px;
+  border-radius: 4px; padding: 4px 8px;
 }
 .metrics {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px;
 }
+.metric { padding: 8px 10px; }
 @media (max-width: 1000px) { .metrics { grid-template-columns: 1fr 1fr; } }
 .metric span { display: block; font-size: 12px; color: #64748b; }
 .metric strong {
-  display: block; margin-top: 6px; font-size: 24px; color: #0f172a;
+  display: block; margin-top: 4px; font-size: 20px; color: #0f172a;
   font-family: Consolas, Monaco, monospace;
 }
-h3 { margin: 0 0 10px; font-size: 15px; color: #0f172a; }
+h3 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #0f172a; }
 .chart { height: min(360px, calc(100vh - 22rem)); width: 100%; min-height: 240px; }
 </style>

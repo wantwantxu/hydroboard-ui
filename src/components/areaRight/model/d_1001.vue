@@ -1,8 +1,8 @@
 <template>
-  <div>
-    <div class="wrap" :class="{'bg-com':!isMin}">
+  <div class="rain-right-root">
+    <div class="wrap hb-panel" :class="{'bg-com':!isMin}">
       <title-box title="实时雨情" second isVariable @change="toggle" />
-      <el-form :model="formData" label-width="4.5rem" class="rain-form">
+      <el-form class="hb-form" :model="formData" label-width="4.5rem">
         <el-form-item label="起止时间" prop="date">
           <el-date-picker
             ref="dateTime"
@@ -18,7 +18,7 @@
             @change="changeHandle"
           />
         </el-form-item>
-        
+
         <el-form-item label="区域选择" prop="type">
           <el-select v-model="addvcd" style="width: 100%" @change="changeHandle">
             <el-option
@@ -33,10 +33,13 @@
           <el-input v-model="search" clearable @input="handleSearch" placeholder="请输入名称" />
         </el-form-item>
       </el-form>
-      <el-checkbox   style="color: #00fff6;margin-left: 8px"   v-model="checked">雨量等值面</el-checkbox>
 
-      <ul class="rain-tabs" v-if="!isMin">
-        <el-tabs v-model="activeName" @tab-click="handleTabClick">
+      <div class="rain-check-row" v-if="!isMin">
+        <el-checkbox v-model="checked">雨量等值面</el-checkbox>
+      </div>
+
+      <div class="hb-body" v-if="!isMin">
+        <el-tabs class="rain-tabs" v-model="activeName" @tab-click="handleTabClick">
           <el-tab-pane label="全部" name="all">
             <all-rain :options="options" :tabData="allData" ref="allRainRef" @change="setChartData"></all-rain>
           </el-tab-pane>
@@ -59,8 +62,7 @@
             <rain-period ref="periodRef"/>
           </el-tab-pane>
         </el-tabs>
-      </ul>
-      
+      </div>
     </div>
     <div :class="{'bg-com':!isMin}" class="rainfall-lv">
       <h2>降雨分布</h2>
@@ -565,55 +567,47 @@ export default {
   margin-top: 0.625rem;
 }
 
-.rain-form {
-  padding: 0 0.5rem;
+.rain-right-root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
   box-sizing: border-box;
 
-  ::v-deep .el-form-item {
-    margin-bottom: 0.375rem;
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
+  > .wrap.hb-panel {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+.rain-check-row {
+  flex: 0 0 auto;
+  padding: 0 0 8px;
+
+  ::v-deep .el-checkbox {
+    color: #00fff6;
+    font-size: 13px;
+    margin-right: 0;
   }
 
-  ::v-deep .el-form-item__label {
-    white-space: nowrap !important;
-    float: none;
-    flex-shrink: 0;
-    line-height: 2rem;
-    padding-right: 0.5rem;
-  }
-
-  ::v-deep .el-form-item__content {
-    min-width: 0;
-    flex: 1;
-    margin-left: 0 !important;
-    line-height: 2rem;
-  }
-
-  ::v-deep .el-input__inner {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  ::v-deep .el-range-editor.el-input__inner {
-    width: 100% !important;
-    max-width: 100%;
+  ::v-deep .el-checkbox__label {
+    color: #00fff6;
+    font-size: 13px;
   }
 }
 
 .rain-tabs {
-  height: min(27rem, 42vh);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  padding: 0 0.25rem;
-  box-sizing: border-box;
 
   ::v-deep .el-tabs__header {
-    margin: 0 0 0.25rem;
+    margin: 0 0 6px;
   }
 
-  
   ::v-deep .el-tabs__nav-wrap.is-scrollable {
     padding: 0;
   }
@@ -639,19 +633,25 @@ export default {
     min-width: 0;
     padding: 0 2px;
     text-align: center;
-    font-size: 0.8125rem;
-    height: 2.25rem;
-    line-height: 2.25rem;
+    font-size: 13px;
+    height: 34px;
+    line-height: 34px;
   }
 
   ::v-deep .el-tabs__content {
-    height: calc(100% - 2.5rem);
-    overflow: auto;
-    overflow-x: hidden;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  ::v-deep .el-tab-pane {
+    height: 100%;
+    box-sizing: border-box;
   }
 
   ::v-deep .el-table {
     width: 100% !important;
+    height: 100% !important;
   }
 
   ::v-deep .el-table .cell {
@@ -665,36 +665,13 @@ export default {
   }
 }
 
- .el-checkbox {
-    color: #606266;
-    font-weight: 500;
-    font-size: 0.875rem;
-    cursor: pointer;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-    margin-right: 1.875rem;
-    position: relative;
-  }
+.rainfall-lv {
+  flex: 0 0 auto;
+  margin-top: 0;
+  padding: 12px;
+}
 
-.el-checkbox__input {
-    display: inline-block;
-    position: absolute;
-    white-space: nowrap;
-    right: -2rem;
-  }
-
-  .rainfall-real {
-    margin-bottom: 0.625rem;
-    padding-top: 0.9375rem;
-
-    .el-form {
-      padding: 0 0.625rem;
-    }
-
-    .el-form-item {
-      margin-bottom: 1px;
-    }
-  }
+.rainfall-real {
+  margin-bottom: 0.625rem;
+}
 </style>

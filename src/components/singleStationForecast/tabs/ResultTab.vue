@@ -70,7 +70,11 @@
       </el-table>
     </div>
   </div>
-  <div v-else class="empty-tip">请先执行预报</div>
+  <div v-else class="empty-state">
+    <i class="el-icon-data-line"></i>
+    <strong>尚未执行预报</strong>
+    <p>完成情景入库后，点击右上角「执行预报」查看过程线与明细。</p>
+  </div>
 </template>
 
 <script>
@@ -82,7 +86,8 @@ export default {
   props: {
     payload: { type: Object, default: null },
     title: { type: String, default: '未来72小时流域降雨-径流预报过程线' },
-    modelKey: { type: String, default: '' }
+    modelKey: { type: String, default: '' },
+    active: { type: Boolean, default: false }
   },
   data() {
     return {
@@ -112,6 +117,13 @@ export default {
     },
     showGiuh(val) {
       if (val) this.$nextTick(() => this.renderGiuh())
+    },
+    active(val) {
+      if (val) this.$nextTick(() => {
+        this.renderMain()
+        if (this.showGiuh) this.renderGiuh()
+        this.resize()
+      })
     }
   },
   mounted() {
@@ -195,50 +207,51 @@ export default {
 @import './tab-common.scss';
 
 .summary-grid {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px;
 }
+.summary-grid .hydro-card { padding: 8px 10px; }
 @media (max-width: 1200px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
 .s-label { font-size: 12px; color: #64748b; &.warn { color: #92400e; font-weight: 700; } }
 .s-value {
-  margin-top: 6px; font-size: 24px; font-weight: 700; font-family: Consolas, Monaco, monospace;
+  margin-top: 4px; font-size: 20px; font-weight: 700; font-family: Consolas, Monaco, monospace;
   small { font-size: 12px; font-weight: 400; color: #64748b; }
   &.rose { color: #e11d48; } &.dark { color: #0f172a; } &.mono { font-size: 18px; }
 }
 .s-sub { margin-top: 4px; font-size: 11px; color: #94a3b8; &.warn { color: #b45309; } }
 .warn-card { background: linear-gradient(135deg, #fffbeb, #fff7ed); border-color: #fde68a; }
 .badge {
-  display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 6px;
-  background: #f59e0b; color: #fff; font-size: 13px; font-weight: 700;
+  display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 4px;
+  background: #f59e0b; color: #fff; font-size: 12px; font-weight: 700;
 }
 
-.chart-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px;
+.chart-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px;
   &.withGiuh { grid-template-columns: minmax(0, 8fr) minmax(240px, 4fr); }
 }
 @media (max-width: 1100px) { .chart-grid.withGiuh { grid-template-columns: 1fr; } }
-.chart-hd h3 { margin: 0 0 10px; font-size: 15px; color: #0f172a; }
+.chart-hd h3 { margin: 0 0 8px; font-size: 13px; color: #0f172a; }
 .chart { height: 360px; width: 100%; }
 .giuh-card {
   background: rgba(236, 253, 245, 0.45); border-color: #a7f3d0;
-  h4 { margin: 0 0 10px; color: #065f46; font-size: 14px; }
+  h4 { margin: 0 0 8px; color: #065f46; font-size: 13px; }
 }
 .giuh-metrics {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
-  div { background: #fff; border: 1px solid #d1fae5; border-radius: 8px; padding: 8px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;
+  div { background: #fff; border: 1px solid #d1fae5; border-radius: 4px; padding: 6px 8px;
     span { display: block; font-size: 10px; color: #94a3b8; }
     strong { color: #047857; font-family: Consolas, Monaco, monospace; }
   }
 }
 .giuh-chart { height: 220px; }
 
-.table-wrap { padding: 0; overflow: hidden; margin-bottom: 14px; }
+.table-wrap { padding: 0; overflow: hidden; margin-bottom: 10px; }
 .table-wrap:last-child { margin-bottom: 0; }
 .table-hd {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  padding: 12px 16px; border-bottom: 1px solid #e2e8f0; background: #f8fafc;
-  h3 { margin: 0; font-size: 13px; color: #0f172a; }
+  padding: 8px 12px; border-bottom: 1px solid #dbe7f1; background: #f8fafc;
+  h3 { margin: 0; font-size: 13px; font-weight: 700; color: #0f172a; }
 }
 .btn-export {
-  appearance: none; border: 0; border-radius: 8px; padding: 7px 12px;
-  background: #059669; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+  appearance: none; border: 0; border-radius: 4px; height: 28px; padding: 0 10px;
+  background: #059669; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
 }
 </style>

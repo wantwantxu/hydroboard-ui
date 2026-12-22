@@ -79,7 +79,7 @@
     border: 1px solid #cbd5e1 !important;
     color: #0f172a !important;
     -webkit-text-fill-color: #0f172a !important;
-    border-radius: 8px !important;
+    border-radius: 4px !important;
     box-shadow: none !important;
 
     &::placeholder {
@@ -308,6 +308,56 @@
     &::before,
     &::after {
       display: none !important;
+    }
+  }
+}
+
+/* 情景栏输入：单行紧凑 */
+.hydro-html-theme .scenario-bar {
+  .el-input__inner,
+  .el-input-number .el-input__inner {
+    height: 28px !important;
+    line-height: 28px !important;
+    border-radius: 4px !important;
+    font-size: 12px !important;
+  }
+
+  .el-input-number {
+    line-height: 26px;
+    width: 108px;
+  }
+
+  .el-input-number.is-controls-right .el-input-number__decrease,
+  .el-input-number.is-controls-right .el-input-number__increase {
+    line-height: 13px;
+  }
+
+  .el-date-editor.el-input,
+  .el-date-editor.el-input__inner {
+    width: 168px;
+  }
+}
+
+.hydro-html-theme.single-forecast-page {
+  .el-input-number--mini {
+    line-height: 26px;
+  }
+
+  .el-input--mini .el-input__inner,
+  .el-input--small .el-input__inner {
+    height: 28px;
+    line-height: 28px;
+  }
+
+  .tab-body,
+  .pa-main {
+    .el-form-item {
+      margin-bottom: 8px;
+    }
+
+    .el-form-item__label,
+    .el-form-item__content {
+      line-height: 28px;
     }
   }
 }
