@@ -1,7 +1,7 @@
 import {http} from '@/http'
 
 const API_HOST = process.env.API_HOST
-const API_URL = API_HOST + '/fcst'
+const API_URL = API_HOST + '/forecast'
 
 export default {
 
@@ -24,31 +24,31 @@ export default {
   getPlanRelStation: (data) => http(API_URL + '/planRelStation/list', 'get', data),
   getInitModelParams: (data) => http(API_URL + '/model/params/list', 'get', data),
 
-  listRiverNet: (data) => http(API_URL + '/riverNet/list', 'post1', data),
+  listRiverNet: (data) => http(API_URL + '/riverNet/list', 'get', data),
   updatePointParam: (data) => http(API_URL + '/pointParam/update', 'post1', data),
 
-  listPaPlanResult: (data) => http(API_HOST + '/ss/pa/planResult/list', 'post1', data),
+  listPaPlanResult: (data) => http(API_URL + '/pa/planResult/list', 'post1', data),
 
   // ===== PA（前期影响雨量）计算 =====
-  // 方案：/ss/pa/plan
-  paPlanList: (data) => http(API_HOST + '/ss/pa/plan/list', 'get', data),
-  paPlanSave: (data) => http(API_HOST + '/ss/pa/plan/insert', 'post1', data),
-  paPlanUpdate: (data) => http(API_HOST + '/ss/pa/plan/updateById', 'post1', data),
-  paPlanDelete: (data) => http(API_HOST + '/ss/pa/plan/delete', 'post1', data),
+  // 方案：/forecast/pa/plan
+  paPlanList: (data) => http(API_URL + '/pa/plan/list', 'get', data),
+  paPlanSave: (data) => http(API_URL + '/pa/plan/insert', 'post1', data),
+  paPlanUpdate: (data) => http(API_URL + '/pa/plan/updateById', 'post1', data),
+  paPlanDelete: (data) => http(API_URL + '/pa/plan/delete', 'post1', data),
   // 方案参数（含 k1~k12 月系数、测站 maxValue）
-  paPlanParamsList: (data) => http(API_HOST + '/ss/pa/planParams/list', 'get', data),
-  paPlanParamsSave: (data) => http(API_HOST + '/ss/pa/planParams/insert', 'post1', data),
-  paPlanParamsUpdate: (data) => http(API_HOST + '/ss/pa/planParams/updateById', 'post1', data),
+  paPlanParamsList: (data) => http(API_URL + '/pa/planParams/list', 'get', data),
+  paPlanParamsSave: (data) => http(API_URL + '/pa/planParams/insert', 'post1', data),
+  paPlanParamsUpdate: (data) => http(API_URL + '/pa/planParams/updateById', 'post1', data),
   // 测站参数（最大蓄水量 Wm）
-  paStationParamsUpdate: (data) => http(API_HOST + '/ss/pa/stationParams/updateById', 'post1', data),
+  paStationParamsUpdate: (data) => http(API_URL + '/pa/stationParams/updateById', 'post1', data),
   // 分区与分区权重
-  paPartitionList: (data) => http(API_HOST + '/ss/pa/partition/list', 'get', data),
-  paPartitionAdd: (data) => http(API_HOST + '/ss/pa/partition/insert', 'post1', data),
-  paPartitionUpdate: (data) => http(API_HOST + '/ss/pa/partition/updateById', 'post1', data),
-  paPartitionDelete: (data) => http(API_HOST + '/ss/pa/partition/delete', 'post1', data),
+  paPartitionList: (data) => http(API_URL + '/pa/partition/list', 'get', data),
+  paPartitionAdd: (data) => http(API_URL + '/pa/partition/insert', 'post1', data),
+  paPartitionUpdate: (data) => http(API_URL + '/pa/partition/updateById', 'post1', data),
+  paPartitionDelete: (data) => http(API_URL + '/pa/partition/delete', 'post1', data),
   // PA 结果值（逐日 Pa）
-  paValueList: (data) => http(API_HOST + '/ss/pa/value/list', 'post1', data),
-  paValueAdd: (data) => http(API_HOST + '/ss/pa/value/add', 'post1', data),
+  paValueList: (data) => http(API_URL + '/pa/value/list', 'post1', data),
+  paValueAdd: (data) => http(API_URL + '/pa/value/add', 'post1', data),
 
   fcstUpDownRelationSave: (data) => http(API_URL + '/updown/saveRelation', 'post1', data),
   updownRun: (data) => http(API_URL + '/updown/run', 'post1', data),

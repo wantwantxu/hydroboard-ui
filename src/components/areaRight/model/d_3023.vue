@@ -199,7 +199,7 @@ export default {
       this.timeUpdate()
       this.queryData.sttp = this.sttp
       Api.getShList({}).then(response => {
-        if (response.code === 0) {
+        if (response.code === 200 || response.code === 0) {
           this.tableData = response.result
           this.toEmit()
         }

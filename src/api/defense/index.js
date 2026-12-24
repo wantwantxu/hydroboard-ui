@@ -5,8 +5,6 @@ const SS_API = API_HOST + '/ss'
 
 export default {
   listDangerArea: (data) => http(SS_API + '/dangerArea/info/list', 'get', data),
-  listDangerAreaMean: (data) => http(SS_API + '/dangerArea/mean/listOrder', 'get', data),
-  getDangerAreaNew: (data) => http(SS_API + '/dangerArea/mean/getNew', 'get', data),
   insertDangerAreaWarn: (data) => http(SS_API + '/dangerArea/warn/insert', 'postJson', data),
   listDangerAreaWarn: (data) => http(SS_API + '/dangerArea/warn/list', 'get', data),
   listMessage: (data) => http(SS_API + '/message/list', 'get', data),

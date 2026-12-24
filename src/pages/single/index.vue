@@ -181,6 +181,7 @@ import {
   removeSampleSet
 } from '@/components/singleStationForecast/hydroStore'
 import forecastApi from '@/api/forecast'
+import { hasPermission } from '@/utils/permission'
 
 const BASE_TABS = [
   { key: 'stations', label: '测站拓扑', icon: 'el-icon-share' },
@@ -488,6 +489,10 @@ export default {
       }
     },
     async runForecast() {
+      if (!hasPermission('hydrolink:fcst:run')) {
+        this.$message.warning('当前账号无预报计算权限')
+        return
+      }
       if (this.running) return
       if (!this.currentBasin || !this.currentBasin.code) {
         this.$message.warning('当前账号没有可用的预报测站')

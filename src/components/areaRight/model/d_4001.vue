@@ -43,6 +43,7 @@
 <script type="text/ecmascript-6">
   import titleBox from '@/components/titleBox'
   import {numString} from '@/assets/js/common'
+  import Api from '@/api'
 
   export default {
     components: {
@@ -85,50 +86,7 @@
             value: 3
           }
         ],
-        tableData: [
-          {
-            name: '示范市',
-            total: 3252619,
-            density: 611,
-            children: 490447,
-            elderly: 370487
-          },
-          {
-            name: '船山区',
-            total: 656760,
-            density: 1083,
-            children: 96313,
-            elderly: 62483
-          },
-          {
-            name: '安居区',
-            total: 639125,
-            density: 504,
-            children: 102195,
-            elderly: 71220
-          },
-          {
-            name: '蓬溪县',
-            total: 553239,
-            density: 443,
-            children: 86303,
-            elderly: 71120
-          },
-          {
-            name: '射洪县',
-            total: 924531,
-            density: 617,
-            children: 131222,
-            elderly: 112621
-          },
-          {
-            name: '大英县',
-            total: 478964,
-            density: 683,
-            children: 74414,
-            elderly: 53043
-          }
-        ]
+        tableData: []
       }
     },
     mounted() {
@@ -136,8 +94,13 @@
     },
     methods: {
       getData() {
-
-        this.themeChange()
+        Api.listMapFeature({ layerCode: 4001 }).then((res) => {
+          this.tableData = (res && (res.result || res.data)) || []
+          this.themeChange()
+        }).catch(() => {
+          this.tableData = []
+          this.themeChange()
+        })
       },
       toggle(type) {
         if (type === 'max' && !this.isMin) return
@@ -160,7 +123,7 @@
           color: ['rgba(0, 210, 255, .9)'],
           xAxis: {
             type: 'category',
-            data: ['船山区', '安居区', '蓬溪县', '射洪县', '大英县'],
+            data: this.tableData.filter(o => o.name !== '示范市').map(o => o.name),
             axisLabel: {
               textStyle: {
                 color: '#00fff6'

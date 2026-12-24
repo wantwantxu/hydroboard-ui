@@ -2,6 +2,7 @@ import * as L from 'leaflet'
 import eventBus from '../../../../eventBus'
 import Api from '@/api'
 import {tdtToken} from '../config/configMap'
+import { loadAuthImage } from '@/utils/authImage'
 
 let type = 2006
 let layerGroup = null
@@ -57,8 +58,12 @@ const getNcData = async (hour) => {
   let res0 = wmsServices.ip+'/crontab/contour/getSum?hour=' + hour
 
   var imageBounds =JSON.parse(window.dict.imageBounds[0].value)
-  console.log(imageBounds)
-  ncDataImage = L.imageOverlay(res0, imageBounds).addTo(layerGroup)
+  try {
+    const blobUrl = await loadAuthImage(res0)
+    ncDataImage = L.imageOverlay(blobUrl, imageBounds).addTo(layerGroup)
+  } catch (e) {
+    console.error(e)
+  }
 }
 
 const clearLayer = () => {

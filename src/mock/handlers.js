@@ -132,7 +132,37 @@ export function resolveMockResponse(config) {
   if (match(url, '/stPptnR/listRainRecords')) return ok(listHistorySeries(2, 1).map((p) => ({ ...p, stcd: params.stcd || 'DEMO001', stnm: '青云站' })))
 
 
+  if (match(url, '/duty/warn/log/listPage')) {
+    const stations = listStations().slice(0, 4)
+    const records = stations.map((s, i) => ({
+      id: 9201 + i,
+      stcd: s.stcd,
+      stnm: s.stnm,
+      warnType: i % 2 === 0 ? '水位超警戒' : '1小时雨量超警',
+      warnLevel: (i % 3) + 1,
+      rtValue: 12.5,
+      triggerValue: 12.5,
+      thresholdValue: 10.0,
+      unit: i % 2 === 0 ? 'm' : 'mm',
+      triggerTime: new Date(Date.now() - i * 15 * 60000).toISOString(),
+      handleStatus: i === 3 ? '已办结' : '未确认',
+      lgtd: s.lgtd || 104.06,
+      lttd: s.lttd || 30.68,
+      bsnm: s.bsnm || '',
+      addvnm: s.addvnm || ''
+    }))
+    return ok({ records, total: records.length })
+  }
+  if (match(url, '/duty/warn/log/updateHandleStatus')) return ok(1)
   if (match(url, '/duty/warn/log/')) return ok({ records: [], total: 0, list: [] })
+  if (match(url, '/threshold/') && String(url).includes('/list')) return ok([])
+  if (match(url, '/notify/dutySchedule/listDutyPersonnel')) {
+    return ok([
+      { id: 9101, personnelName: '王建华', personnelTel: '13907110001', dutyRole: '带班领导' },
+      { id: 9102, personnelName: '李明轩', personnelTel: '13907110002', dutyRole: '主班' },
+      { id: 9103, personnelName: '赵倩', personnelTel: '13907110003', dutyRole: '副班' }
+    ])
+  }
   if (match(url, '/reservoir/getOne') || match(url, '/ssReservoir/getOne')) {
     return ok({ stcd: params.stcd || 'DEMO009', stnm: '云梦水库', fsltdz: 68, dsflz: 75 })
   }
@@ -176,25 +206,31 @@ export function resolveMockResponse(config) {
   if (match(url, '/stats/rsvr/listExceedCheckLevel')) return ok([])
 
 
-  if (match(url, '/dangerArea/mean/getNew') || match(url, '/dangerArea/mean/listOrder')) {
-    return ok(listDangerAreaForecast())
-  }
   if (match(url, '/dangerArea/info/list')) return ok(listDangerAreaForecast())
   if (match(url, '/dangerArea/warn/list')) return ok([])
 
 
-  if (match(url, '/fcst/objects/list')) return ok(listFcstObjects())
-  if (match(url, '/fcst/model/list')) return ok(listFcstModels())
-  if (match(url, '/fcst/objects/boundary/list')) return ok(listFcstObjectsGeom(params))
-  if (match(url, '/fcst/plan/listByModelId') || match(url, '/fcst/plan/list')) return ok(listFcstPlans(params))
-  if (match(url, '/fcst/planResults/list')) return ok(listFcstPlanResults(params))
-  if (match(url, '/fcst/planRelStation/') || match(url, '/fcst/planParams/') ||
-      match(url, '/fcst/model/params/') || match(url, '/fcst/reachRel/') ||
-      match(url, '/fcst/paramsCalibration') || match(url, '/fcst/unitHydrograph/') ||
-      match(url, '/fcst/pr/') || match(url, '/fcst/peakLagTime/') || match(url, '/fcst/riverNet/')) {
+  if (String(url).includes('/forecast/single/scenarios/')) {
+    const startTime = new Date(Date.now() + 3600 * 1000).toISOString().slice(0, 19)
+    const rainfall = Array.from({ length: 72 }, (_, i) => Number(Math.max(0, 3 * Math.exp(-Math.pow((i - 6) / 4, 2)) + 0.4 * Math.sin(i / 3)).toFixed(2)))
+    return ok({ id: 9001, stcd: params.stcd || 'DEMO001', scenarioName: '模拟降雨情景', startTime, hours: 72, rainfall })
+  }
+  if (match(url, '/forecast/single/scenarios')) {
+    const startTime = new Date(Date.now() + 3600 * 1000).toISOString().slice(0, 19)
+    return ok([{ id: 9001, stcd: params.stcd || 'DEMO001', scenarioName: '模拟降雨情景', startTime, hours: 72 }])
+  }
+  if (match(url, '/forecast/objects/list')) return ok(listFcstObjects())
+  if (match(url, '/forecast/model/list')) return ok(listFcstModels())
+  if (match(url, '/forecast/objects/boundary/list')) return ok(listFcstObjectsGeom(params))
+  if (match(url, '/forecast/plan/listByModelId') || match(url, '/forecast/plan/list')) return ok(listFcstPlans(params))
+  if (match(url, '/forecast/planResults/list')) return ok(listFcstPlanResults(params))
+  if (match(url, '/forecast/planRelStation/') || match(url, '/forecast/planParams/') ||
+      match(url, '/forecast/model/params/') || match(url, '/forecast/reachRel/') ||
+      match(url, '/forecast/paramsCalibration') || match(url, '/forecast/unitHydrograph/') ||
+      match(url, '/forecast/pr/') || match(url, '/forecast/peakLagTime/') || match(url, '/forecast/riverNet/')) {
     return ok([])
   }
-  if (match(url, '/fcst/') && (method === 'post' || method === 'put' || method === 'delete' || method === 'del')) {
+  if (match(url, '/forecast/') && (method === 'post' || method === 'put' || method === 'delete' || method === 'del')) {
     return ok(true)
   }
 
@@ -237,7 +273,7 @@ export function resolveMockResponse(config) {
 
   if (method === 'get' || method === 'post' || method === 'put' || method === 'delete') {
     if (url.includes('/api') || url.startsWith('/api') || url.includes('/sl/') || url.includes('/ss/') ||
-        url.includes('/gp/') || url.includes('/sys/') || url.includes('/fcst') || url.includes('/statis') ||
+        url.includes('/gp/') || url.includes('/sys/') || url.includes('/forecast') || url.includes('/statis') ||
         url.includes('/ys/') || url.includes('/call/') || url.includes('/warn-release')) {
       return ok([])
     }

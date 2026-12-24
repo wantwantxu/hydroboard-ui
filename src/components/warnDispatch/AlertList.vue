@@ -27,9 +27,9 @@
           <span class="status-pill">{{ statusText(item.status) }}</span>
         </div>
         <div class="metrics">
-          <div><label>1h</label><strong>{{ item.rain1h }} mm</strong></div>
-          <div><label>3h</label><strong>{{ item.rain3h }} mm</strong></div>
-          <div><label>警戒</label><strong>{{ item.warnRain }} mm</strong></div>
+          <div><label>{{ item.metric1 || '1h' }}</label><strong>{{ item.rain1h }} {{ item.unit || 'mm' }}</strong></div>
+          <div><label>{{ item.metric3 || '3h' }}</label><strong>{{ item.metric3Value || item.rain3h }} {{ item.metric3Value ? '' : (item.unit || 'mm') }}</strong></div>
+          <div><label>警戒</label><strong>{{ item.warnRain }} {{ item.unit || 'mm' }}</strong></div>
           <div><label>超警</label><strong class="over">{{ item.overRate }}</strong></div>
         </div>
       </div>

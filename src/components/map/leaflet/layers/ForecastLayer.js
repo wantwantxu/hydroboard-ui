@@ -1,6 +1,7 @@
 import * as L from 'leaflet'
 import {Message} from 'element-ui'
 import Vue from 'vue'
+import { loadAuthImage } from '@/utils/authImage'
 Vue.component(Message.name, Message)
 
 class ForecastLayer {
@@ -49,73 +50,52 @@ class ForecastLayer {
     }).addTo(this.layerGroup).bringToFront()
   }
 
+  async overlayContour(url, bringToBack) {
+    if (this.contourLayer) {
+      this.contourLayer.clearLayers()
+    }
+    const imageBounds = JSON.parse(window.dict.imageBounds[0].value)
+    try {
+      const blobUrl = await loadAuthImage(url)
+      const layer = L.imageOverlay(blobUrl, imageBounds).addTo(this.contourLayer)
+      if (bringToBack) layer.bringToBack()
+    } catch (e) {
+      Message.error(e.message || '预报等值面加载失败')
+    }
+  }
+
   showForecastContour(index) {
     if (index <= 0 || index >= 10) {
       index = 1
     } else {
       index = index + 1
     }
-    if (this.contourLayer) {
-      this.contourLayer.clearLayers()
-    }
-
     let hour = index * 24
     this.hour=hour
-   let wmsServices = JSON.parse(window.dict.wmsServices[0].value)
-
-    let res0 = wmsServices.ip+'/crontab/contour/get?hour=' + hour
-
-    var imageBounds =JSON.parse(window.dict.imageBounds[0].value)
-    console.log(imageBounds)
-    L.imageOverlay(res0, imageBounds).addTo(this.contourLayer)
+    let wmsServices = JSON.parse(window.dict.wmsServices[0].value)
+    this.overlayContour(wmsServices.ip+'/crontab/contour/get?hour=' + hour, false)
   }
 
 
   showMinuteForecastContour(time) {
-    if (this.contourLayer) {
-      this.contourLayer.clearLayers()
-    }
     let wmsServices = JSON.parse(window.dict.wmsServices[0].value)
-    let res0 = wmsServices.ip+'/crontab/contour/getMinute?tm='+ time
-    var imageBounds =JSON.parse(window.dict.imageBounds[0].value)
-
-    L.imageOverlay(res0, imageBounds).addTo(this.contourLayer).bringToBack();
+    this.overlayContour(wmsServices.ip+'/crontab/contour/getMinute?tm='+ time, true)
   }
 
 
   showHourForecastContour(time) {
-    if (this.contourLayer) {
-      this.contourLayer.clearLayers()
-    }
     let wmsServices = JSON.parse(window.dict.wmsServices[0].value)
-    let res0 = wmsServices.ip+'/crontab/contour/getHourPng?tm='+ time
-    var imageBounds =JSON.parse(window.dict.imageBounds[0].value)
-
-    L.imageOverlay(res0, imageBounds).addTo(this.contourLayer).bringToBack();
+    this.overlayContour(wmsServices.ip+'/crontab/contour/getHourPng?tm='+ time, true)
   }
 
   showAccumulatedHoursForecastContour(time) {
-    if (this.contourLayer) {
-      this.contourLayer.clearLayers()
-    }
     let wmsServices = JSON.parse(window.dict.wmsServices[0].value)
-    let res0 = wmsServices.ip+'/crontab/contour/getSumHourPng?tm='+ time
-    var imageBounds =JSON.parse(window.dict.imageBounds[0].value)
-
-    L.imageOverlay(res0, imageBounds).addTo(this.contourLayer).bringToBack();
+    this.overlayContour(wmsServices.ip+'/crontab/contour/getSumHourPng?tm='+ time, true)
   }
 
   showSumDayForecastContour(time) {
-    if (this.contourLayer) {
-      this.contourLayer.clearLayers()
-    }
     let wmsServices = JSON.parse(window.dict.wmsServices[0].value)
-    let res0 = wmsServices.ip+'/crontab/contour/getSumDay?tm='+ time
-    var imageBounds =JSON.parse(window.dict.imageBounds[0].value)
-    console.log(11111)
-    console.log(imageBounds)
-
-    L.imageOverlay(res0, imageBounds).addTo(this.contourLayer).bringToBack();
+    this.overlayContour(wmsServices.ip+'/crontab/contour/getSumDay?tm='+ time, true)
   }
 
 }

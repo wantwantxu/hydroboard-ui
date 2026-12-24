@@ -21,22 +21,23 @@ const clearLayer = () => {
 
 const loadData = async (option) => {
   isChecked = true
-  let opt = {t: new Date().getTime()}
-  let data = await Api.getRainFall72(opt)
-  let oData = _formatData(data)
-  drawOnMap(oData)
+  if (layerGroup) layerGroup.clearLayers()
 }
 const _formatData = (data) => {
-  data = data.replace('diamond14_rainfall_24_json(', '')
-  data = data.replace('diamond14_rainfall_48_json(', '')
-  data = data.replace('diamond14_rainfall_72_json(', '')
-  data = data.substring(0, data.length - 1)
-  let data1 = JSON.parse(data)
-  return data1
+  if (typeof data !== 'string' || !data) return { contours: [] }
+  try {
+    data = data.replace('diamond14_rainfall_24_json(', '')
+      .replace('diamond14_rainfall_48_json(', '')
+      .replace('diamond14_rainfall_72_json(', '')
+    const parsed = JSON.parse(data.substring(0, data.length - 1))
+    return parsed && Array.isArray(parsed.contours) ? parsed : { contours: [] }
+  } catch (e) {
+    return { contours: [] }
+  }
 }
 
 const drawOnMap = (data) => {
-  if (!isChecked) {
+  if (!isChecked || !data || !Array.isArray(data.contours)) {
     return
   }
   layerGroup.clearLayers()

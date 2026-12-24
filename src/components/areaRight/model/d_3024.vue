@@ -173,7 +173,7 @@ export default {
       this.queryData.stm = this.formData.date[0]
       this.queryData.etm = this.formData.date[1]
       Api.getSwzList(this.queryData).then(response => {
-        if (response.code === 0) {
+        if (response.code === 200 || response.code === 0) {
           this.waterList = response.result
           this.toEmit()
         }

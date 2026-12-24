@@ -70,15 +70,8 @@
   import RightPanel from '@/components/warnDispatch/RightPanel.vue'
   import ThresholdMatrix from '@/components/warnDispatch/ThresholdMatrix.vue'
   import CallModal from '@/components/warnDispatch/CallModal.vue'
-  import {
-    getWarnStatusSummary,
-    listAlertStations,
-    listOfficers,
-    listDangerSpots,
-    listThresholdMatrix,
-    listDispatchLogs,
-    listRainWaterSeries
-  } from '@/mock/data/warnDispatch'
+  import Api from '@/api'
+  import { hasPermission } from '@/utils/permission'
 
   export default {
     components: {
@@ -95,15 +88,15 @@
     data() {
       return {
         isPopShow: false,
-        summary: getWarnStatusSummary(),
+        summary: { red: 0, orange: 0, yellow: 0, blue: 0 },
         emergencyLevel: 'I',
-        alerts: listAlertStations(),
-        officers: listOfficers(),
-        spots: listDangerSpots(),
+        alerts: [],
+        officers: [],
+        spots: [],
         spotId: '',
-        matrixRows: listThresholdMatrix(),
-        logs: listDispatchLogs(),
-        series: listRainWaterSeries(24),
+        matrixRows: [],
+        logs: [],
+        series: [],
         activeAlertId: '',
         callVisible: false,
         callOfficer: {}
@@ -111,7 +104,7 @@
     },
     mounted() {
       if (this.$refs.legend) this.$refs.legend.set(2002)
-      this.spotId = (this.spots[0] && this.spots[0].id) || ''
+      this.loadBoard()
     },
     methods: {
       setEmergencyLevel(lv) {
@@ -161,7 +154,28 @@
           phone: '演示专线'
         })
       },
+      async loadBoard() {
+        try {
+          const res = await Api.dutyCockpitRadar()
+          const data = (res && (res.result || res.data)) || {}
+          this.summary = data.summary || this.summary
+          this.emergencyLevel = (data.summary && data.summary.emergencyLevel) || this.emergencyLevel
+          this.alerts = data.alerts || []
+          this.officers = data.officers || []
+          this.spots = data.spots || []
+          this.matrixRows = data.matrix || []
+          this.logs = data.logs || []
+          this.series = data.series || []
+          this.spotId = (this.spots[0] && this.spots[0].id) || ''
+        } catch (e) {
+          this.$message.error('预警值班数据加载失败')
+        }
+      },
       handlePublish(form) {
+        if (!hasPermission('hydrolink:warn:publish')) {
+          this.$message.warning('当前账号无预警发布权限')
+          return
+        }
         const channels = (form.channels || []).join('、')
         this.$message.success(`已提交${form.level}预警发布（渠道：${channels}）`)
         this.prependLog({

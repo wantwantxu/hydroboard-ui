@@ -4,6 +4,7 @@ const SYSTEM_CODE = process.env.SYSTEM_CODE || 'hydrolink'
 
 const API_URL = API_HOST + '/sl'
 const SS_API = API_HOST + '/ss'
+const THRESHOLD_API = API_HOST + '/threshold'
 const GP_API = API_HOST + '/gp'
 
 const STATIS_API = API_HOST + '/stats'
@@ -88,11 +89,19 @@ export default {
 
   getWeatherRT: (data) => http(API_HOST_MAP + '/weatherservice/diamond1/view/json?callback=diamond1_view_json', 'get', data),
 
-  getRainFall24: (data) => http('/weatherservice/diamond14/rainfall/24.json', 'get', data),
+  listMapFeature: (data) => http(SS_API + '/mapFeature/list', 'get', data),
+  getShList: (data) => http(SS_API + '/sh/list', 'get', data),
+  getSwzList: (data) => http(SS_API + '/swz/list', 'get', data),
+  getFloodDangerArea: (data) => http(SS_API + '/dangerArea/info/list', 'get', data),
 
-  getRainFall48: (data) => http('/weatherservice/diamond14/rainfall/48.json', 'get', data),
-
-  getRainFall72: (data) => http('/weatherservice/diamond14/rainfall/72.json', 'get', data),
+  // 驾驶舱：阈值配置（threshold 包）+ 值班报警日志 / 排班既有接口
+  listColorThreshold: (data) => http(THRESHOLD_API + '/color/list', 'get', data),
+  listOverThreshold: (data) => http(THRESHOLD_API + '/over/list', 'get', data),
+  listRainThreshold: (data) => http(THRESHOLD_API + '/rain/list', 'get', data),
+  listRiseThreshold: (data) => http(THRESHOLD_API + '/rise/list', 'get', data),
+  listVoltageThreshold: (data) => http(THRESHOLD_API + '/voltage/list', 'get', data),
+  updateDutyWarnHandleStatus: (data) => http(SS_API + '/duty/warn/log/updateHandleStatus', 'get', data),
+  listDutyPersonnel: (data) => http(SS_API + '/notify/dutySchedule/listDutyPersonnel', 'get', data),
 
   listDutyWarnPage: (data) => http(SS_API + '/duty/warn/log/listPage', 'post1', data),
   listDutyWarnCountByTypeAndStation: (data) => http(SS_API + '/duty/warn/log/listWarnCountByTypeAndStation', 'get', data),

@@ -45,6 +45,7 @@
 <script type="text/ecmascript-6">
 import {formatDate} from '@/assets/js/common'
 import Api from '@/api'
+import { fetchRainForecastProcess } from '@/api/forecast/rainForecast'
 import dayjs from 'dayjs'
 
 export default {
@@ -356,12 +357,12 @@ export default {
       })
     },
     getProcessOptions() {
-      Api.listDangerAreaMean({dangerAreaId: this.options.id}).then(res => {
-        console.log(res)
-        const data = res.result
+      fetchRainForecastProcess({ dangerAreaId: this.options.id, stcd: this.options.stcd }).then(data => {
         const futureList = data.futureList || []
         const rtList = data.rtList || []
         this.drawProcess(rtList, futureList)
+      }).catch(() => {
+        this.drawProcess([], [])
       })
     },
     drawProcess(rtList, futureList) {
@@ -383,9 +384,11 @@ export default {
         }
       }
 
-      const maxVal = Number(Math.max(...yAxisData))
-      const minVal = Number(Math.min(...yAxisData))
-      let interval = (maxVal - minVal) / 5
+      const futureVals = futureList.map(f => Number(f.drp) || 0)
+      const allVals = yAxisData.map(Number).concat(futureVals).filter(v => isFinite(v))
+      const maxVal = allVals.length ? Math.max(...allVals, 1) : 10
+      const minVal = 0
+      let interval = (maxVal - minVal) / 5 || 1
       this.chart.setOption({
         xAxis: {
           id: 'tmXaxis',

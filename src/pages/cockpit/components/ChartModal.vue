@@ -24,7 +24,7 @@
           </thead>
           <tbody>
             <tr v-for="a in histRows" :key="a.id">
-              <td>{{ a.occurTime.slice(5, 16) }}</td>
+              <td>{{ formatOccurTime(a.occurTime) }}</td>
               <td>{{ a.stationName }}</td>
               <td>{{ a.subType }}</td>
               <td>{{ a.currentVal }}</td>
@@ -84,6 +84,16 @@ export default {
     },
     resize () {
       if (this.chartInst) this.chartInst.resize()
+    },
+    formatOccurTime (value) {
+      if (value == null || value === '') return ''
+      const text = String(value)
+      if (/^\d{11,}$/.test(text)) {
+        const d = new Date(Number(text))
+        const p = n => String(n).padStart(2, '0')
+        return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
+      }
+      return text.length >= 16 ? text.slice(5, 16) : text
     }
   },
   beforeDestroy () {

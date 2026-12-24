@@ -30,7 +30,7 @@
           <span><i class="legend-dot" style="background:#10b981;"></i>正常</span>
           <span>⚡电站 ▲水工</span>
         </div>
-        <button class="ck-handover-btn" title="发起值班交接班（自动汇总待办）" @click="openHandover">
+        <button v-if="canHandover" class="ck-handover-btn" title="发起值班交接班（自动汇总待办）" @click="openHandover">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h6"/></svg>
           值班交接
         </button>
@@ -123,6 +123,7 @@ import AlarmDrawer from './components/AlarmDrawer.vue'
 import HandoverModal from './components/HandoverModal.vue'
 import panelRight from '@/components/panelRight'
 import { cockpitStore } from '@/mock/data/cockpit'
+import { hasPermission } from '@/utils/permission'
 import './styles.scss'
 
 const { LEVEL_META } = cockpitStore
@@ -222,7 +223,8 @@ export default {
     },
     dutyText () {
       return `${this.roster.currentChief.split('（')[0]}(主) / ${this.roster.currentDeputy.split('（')[0]}(副)`
-    }
+    },
+    canHandover () { return hasPermission('hydrolink:duty:handover') }
   },
   watch: {
     /* 无报警演示切换后重绘地图点位（全绿/恢复分级） */
@@ -242,6 +244,7 @@ export default {
     window.addEventListener('map-ready', this.mapReadyBound)
     this.waitForMap()
     window.addEventListener('resize', this.onResize)
+    this.reloadDuty()
   },
   beforeDestroy () {
     this._destroyed = true
@@ -306,16 +309,31 @@ export default {
       }
     },
     /* 处置完成后刷新数据与地图标记 */
+    async reloadDuty () {
+      try {
+        await cockpitStore.load()
+        this.stations = cockpitStore.getStations()
+        this.alarms = cockpitStore.getAlarms().slice()
+        this.roster = { ...cockpitStore.getRoster() }
+        this.dutyTeam = cockpitStore.getDutyTeam()
+        this.renderMarkers()
+      } catch (e) {
+        this.$message.error('值班驾驶舱数据加载失败')
+      }
+    },
     refreshAlarms () {
-      this.alarms = cockpitStore.getAlarms().slice()
-      this.renderMarkers()
+      this.reloadDuty()
     },
     /* 一键发送通知：高等级未确认报警通知值班人员 */
-    onDispatch () {
-      const n = cockpitStore.dispatchTopAlarms(5)
+    async onDispatch () {
+      if (!hasPermission('hydrolink:warn:handle')) {
+        this.$message.warning('当前账号无报警处置权限')
+        return
+      }
+      const n = await cockpitStore.dispatchTopAlarms(5)
       this.alarms = cockpitStore.getAlarms().slice()
       if (n > 0) {
-        this.$message({ type: 'success', message: `已将 ${n} 条高优先级报警通知发送至值班人员（模拟短信+平台推送）` })
+        this.$message({ type: 'success', message: `已将 ${n} 条高优先级报警通知发送至值班人员` })
       } else {
         this.$message({ type: 'success', message: '当前无待通知报警' })
       }
@@ -333,8 +351,7 @@ export default {
       this.$refs.handoverModal.open()
     },
     onHandover () {
-      this.roster = { ...cockpitStore.getRoster() }
-      this.dutyTeam = cockpitStore.getDutyTeam()
+      this.reloadDuty()
     },
     /* 复制值班联系方式到剪贴板 */
     copyDuty () {

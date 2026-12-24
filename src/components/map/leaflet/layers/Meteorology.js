@@ -50,40 +50,31 @@ class Meteorology {
   }
   async rainFall48(option) {
     this.isChecked = true
-    let opt = {t: new Date().getTime()}
-    let data = await Api.getRainFall48(opt)
-
-    let oData = this._formatData(data)
-    this.drawOnMap(oData)
+    if (this.layerGroup) this.layerGroup.clearLayers()
   }
   async rainFall24(option) {
     this.isChecked = true
-    let opt = {t: new Date().getTime()}
-    let data = await Api.getRainFall24(opt)
-
-    let oData = this._formatData(data)
-    this.drawOnMap(oData)
-
+    if (this.layerGroup) this.layerGroup.clearLayers()
   }
   async rainFall72(option) {
     this.isChecked = true
-    let opt = {t: new Date().getTime()}
-    let data = await Api.getRainFall72(opt)
-
-    let oData = this._formatData(data)
-    this.drawOnMap(oData)
+    if (this.layerGroup) this.layerGroup.clearLayers()
   }
 
   _formatData(data) {
-    data = data.replace('diamond14_rainfall_24_json(', '')
-    data = data.replace('diamond14_rainfall_48_json(', '')
-    data = data.replace('diamond14_rainfall_72_json(', '')
-    data = data.substring(0, data.length - 1)
-    let data1 = JSON.parse(data)
-    return data1
+    if (typeof data !== 'string' || !data) return { contours: [] }
+    try {
+      data = data.replace('diamond14_rainfall_24_json(', '')
+        .replace('diamond14_rainfall_48_json(', '')
+        .replace('diamond14_rainfall_72_json(', '')
+      const parsed = JSON.parse(data.substring(0, data.length - 1))
+      return parsed && Array.isArray(parsed.contours) ? parsed : { contours: [] }
+    } catch (e) {
+      return { contours: [] }
+    }
   }
   drawOnMap(data) {
-    if (!this.isChecked) {
+    if (!this.isChecked || !data || !Array.isArray(data.contours)) {
       return
     }
     this.layerGroup.clearLayers()

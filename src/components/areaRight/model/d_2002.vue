@@ -76,7 +76,7 @@
 <script type="text/ecmascript-6">
   import titleBox from '@/components/titleBox'
   import { rainType } from '@/assets/js/common'
-  import Api from '@/api'
+  import { fetchRainForecastAreas } from '@/api/forecast/rainForecast'
 
   export default {
     components: {
@@ -127,8 +127,7 @@
     },
     methods: {
       init() {
-        Api.getDangerAreaNew({ range: 3 }).then(response => {
-          const list = (response && (response.result || response.data)) || []
+        fetchRainForecastAreas().then(list => {
           if (!Array.isArray(list)) return
           this.tableData = list
           const dangerAreaPoint = list.map(item => ({

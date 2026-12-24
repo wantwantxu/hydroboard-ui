@@ -4,8 +4,8 @@ const API_URL = API_HOST + '/nc'
 const MODE = process.env.MODE === 'SITE_B'
 
 export default {
-  listXyRain: (data) => http((MODE ? '/crontab/tiff/listFeatureXyRain' : (API_HOST + '/crontab/gridset/listFeatureXyRain')), 'postJson', data),
-  listXyRainMinute: (data) => http((MODE ? '/crontab/tiff/listFeatureXyRainMinute' : (API_HOST + '/crontab/gridset/listFeatureXyRainMinute')), 'postJson', data),
+  listXyRain: (data) => http((MODE ? '/crontab/tiff/listFeatureXyRain' : (API_HOST + '/contour/listFeatureXyRain')), 'postJson', data),
+  listXyRainMinute: (data) => http((MODE ? '/crontab/tiff/listFeatureXyRainMinute' : (API_HOST + '/contour/listFeatureXyRainMinute')), 'postJson', data),
   getLastModifiedDate: (data) => http(API_HOST + '/crontab/contour/getLastModified', 'get', data),
   getProcessList: (data) => http(API_URL + '/flow/listProcess', 'get', data),
   getNcMeanList: (data) => http(API_URL + '/flow/listMean', 'get', data),

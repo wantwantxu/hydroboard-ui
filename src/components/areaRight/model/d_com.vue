@@ -94,30 +94,9 @@
         },
         tableData: [],
         areaList: [
-          {
-            label: '全市',
-            value: ''
-          },
-          {
-            label: '船山区',
-            value: '1'
-          },
-          {
-            label: '安居区',
-            value: '2'
-          },
-          {
-            label: '蓬溪县',
-            value: '3'
-          },
-          {
-            label: '大英县',
-            value: '4'
-          },
-          {
-            label: '射洪市',
-            value: '5'
-          }
+          { label: '全市', value: '' },
+          { label: '青云区', value: '510603' },
+          { label: '锦江县', value: '510604' }
         ],
         typeLen: 1
       }
@@ -139,39 +118,21 @@
         this.$emit('change', json)
       },
       async getData() {
-
-        console.log('获取', this.keyVal[this.comVal], '数据')
-        let data
-        if (this.comVal === 3001) {
-          data = await Api.getFloodDangerArea()
-        }
-        this.showData(data)
+        const params = { layerCode: this.comVal, name: this.formData.name || undefined }
+        if (this.formData.type) params.addvcd = this.formData.type
+        const res = await Api.listMapFeature(params)
+        const rows = (res && (res.result || res.data)) || []
+        this.showData(rows)
       },
-      showData(data) {
-        if (this.comVal === 3001) {
-          let typeName = []
-          let dataList = []
-          data.features.forEach((itm, index) => {
-            let it = {
-              name: itm.properties.name,
-              type: '危险区',
-              area: '示范市',
-              id: index,
-              lttd: itm.geometry.coordinates[1],
-              lgtd: itm.geometry.coordinates[0]
-            }
-            dataList.push(it)
-              if (typeName.indexOf(it.type) === -1) {
-                typeName.push(it.type)
-              }
-              itm.properties.id = index
-          })
-          this.typeLen = typeName.length
-          this.tableData = dataList
-          this.toEmit(data)
-        } else if (this.comVal === 3002) {
-
-        }
+      showData(rows) {
+        const list = Array.isArray(rows) ? rows : []
+        const typeName = []
+        list.forEach((it) => {
+          if (it.type && typeName.indexOf(it.type) === -1) typeName.push(it.type)
+        })
+        this.typeLen = typeName.length || 1
+        this.tableData = list
+        this.toEmit(list)
       },
       changeTr(row) {
 

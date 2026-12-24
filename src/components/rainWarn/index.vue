@@ -81,12 +81,18 @@
         if (option.addvcd === undefined || option.addvcd === '') {
           option.addvcd = []
         }
+        const threshold = h === 1 ? 30 : (h === 3 ? 50 : 100)
+        const end = option.endDate ? new Date(String(option.endDate).replace(/-/g, '/')) : new Date()
+        const start = new Date(end.getTime() - h * 3600 * 1000)
+        const pad = (n) => String(n).padStart(2, '0')
+        const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
         const params = {
           sttpList: option.sttpList.join(),
           addvcdList: option.addvcd.join(),
-          startDate: option.startDate,
-          endDate: option.endDate,
-          hour: h
+          startDate: fmt(start),
+          endDate: option.endDate || fmt(end),
+          hour: h,
+          threshold
         }
 
         Api.countBeyondRain(params).then(response => {

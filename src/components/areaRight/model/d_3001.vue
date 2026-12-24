@@ -108,6 +108,9 @@ export default {
       this.$refs.table.setCurrentRow()
       this.getShList()
     },
+    getShList() {
+      this.getList()
+    },
     getList() {
       this.timeUpdate()
       this.queryData.sttp = this.sttp

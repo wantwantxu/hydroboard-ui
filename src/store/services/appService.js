@@ -128,6 +128,12 @@ export default {
         merged[key] = [{ value: portalConfig[key] }]
       }
     })
+    if (!merged.wmsServices || !merged.wmsServices.length) {
+      merged.wmsServices = [{ value: '{"ip":"/api","loadAreaServices":"","floodIP":"","gaoQingIP":""}' }]
+    }
+    if (!merged.imageBounds || !merged.imageBounds.length) {
+      merged.imageBounds = [{ value: '[[30.95, 103.70], [30.30, 104.45]]' }]
+    }
     window.dicts = Object.freeze(merged)
     window.dict = window.dicts
     return merged
@@ -153,6 +159,7 @@ export default {
     }
 
     store.commit('menu/SET_MENUS', portalData.menus || [])
+    window.userPermissions = portalData.permissions || []
     window.layerTree = portalData.layerTree || []
     store.commit('dict/SET_PORTAL_CONFIG', portalData.portalConfig || {})
     window.baseLayers = portalData.baseLayers || []

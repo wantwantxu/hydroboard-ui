@@ -19,7 +19,7 @@
 
 <script type="text/ecmascript-6">
   import chartItem from './chart'
-  import Api from '@/api'
+  import { fetchRainForecastAreas } from '@/api/forecast/rainForecast'
   import {rainType} from '@/assets/js/common'
 
   export default {
@@ -54,20 +54,19 @@
         }
       },
       init() {
-        Api.getDangerAreaNew({range: 3}).then(response => {
-          if (response.code === 200) {
-            let list = response.result || []
-            let arr = []
-            this.chartList = []
-            for (var i = 0; i < list.length; i++) {
-              arr.push(list[i])
-              if (((i + 1) % 3) === 0) {
-                this.chartList.push(arr)
-                arr = []
-              }
+        fetchRainForecastAreas().then(list => {
+          let arr = []
+          this.chartList = []
+          for (var i = 0; i < list.length; i++) {
+            arr.push(list[i])
+            if (((i + 1) % 3) === 0) {
+              this.chartList.push(arr)
+              arr = []
             }
-            if (arr.length) this.chartList.push(arr)
           }
+          if (arr.length) this.chartList.push(arr)
+        }).catch(() => {
+          this.chartList = []
         })
       }
     }

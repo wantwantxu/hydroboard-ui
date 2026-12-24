@@ -84,18 +84,20 @@ export default {
       const d = new Date()
       const p = n => String(n).padStart(2, '0')
       this.nowStr = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
+      const night = d.getHours() >= 8 && d.getHours() < 20
+      const shiftDate = night ? d : new Date(d.getTime() + 24 * 3600 * 1000)
       this.form = {
         toOfficers: '周志强 / 赵明宇',
-        nextShift: '2026年12月11日 夜班 (20:00 - 次日08:00)',
-        summary: `当前未办结报警 ${this.unresolved.length} 条已逐一交代，请夜班重点盯防${this.keyStations || '重点控制站'}水位及降雨过程，跟进缺报测站通信恢复。`
+        nextShift: `${shiftDate.getFullYear()}年${shiftDate.getMonth() + 1}月${shiftDate.getDate()}日 ${night ? '夜班 (20:00 - 次日08:00)' : '白班 (08:00 - 20:00)'}`,
+        summary: `当前未办结报警 ${this.unresolved.length} 条已逐一交代，请接班重点盯防${this.keyStations || '重点控制站'}水位及降雨过程，跟进缺报测站通信恢复。`
       }
       this.visible = true
     },
     close () {
       this.visible = false
     },
-    submit () {
-      cockpitStore.submitHandover({
+    async submit () {
+      await cockpitStore.submitHandover({
         fromOfficers: this.fromOfficers,
         toOfficers: this.form.toOfficers.trim() || '周志强 / 赵明宇',
         nextShift: this.form.nextShift.trim(),

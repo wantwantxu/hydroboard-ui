@@ -20,7 +20,7 @@
           <b>{{ done }}</b><span>今日办结</span>
         </div>
       </div>
-      <button class="ck-dispatch-btn" title="将高等级未确认报警通知值班人员" @click="$emit('dispatch')">
+      <button v-if="canHandle" class="ck-dispatch-btn" title="将高等级未确认报警通知值班人员" @click="$emit('dispatch')">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
         一键发送通知
       </button>
@@ -39,6 +39,7 @@
 
 <script type="text/ecmascript-6">
 import { cockpitStore } from '@/mock/data/cockpit'
+import { hasPermission } from '@/utils/permission'
 
 const { LEVEL_META } = cockpitStore
 const isActive = a => a.status !== '已办结' && a.status !== '误报'
@@ -49,6 +50,9 @@ export default {
     alarms: { type: Array, required: true }
   },
   computed: {
+    canHandle () {
+      return hasPermission('hydrolink:warn:handle')
+    },
     pending () {
       return this.alarms.filter(a => a.status === '未确认').length
     },

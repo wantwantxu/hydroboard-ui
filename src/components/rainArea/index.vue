@@ -76,7 +76,10 @@ export default {
         dim: this.dim
       }).then((response) => {
         const list = (response && (response.result || response.data)) || response || []
-        this.tableData = Array.isArray(list) ? list : []
+        this.tableData = (Array.isArray(list) ? list : []).map(item => ({
+          ...item,
+          drp: item.drp != null ? item.drp : item.rain
+        }))
       }).catch(() => {
         this.tableData = []
       })

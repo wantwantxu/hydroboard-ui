@@ -105,6 +105,7 @@
 <script type="text/ecmascript-6">
 import * as echarts from 'echarts'
 import { cockpitStore } from '@/mock/data/cockpit'
+import { hasPermission } from '@/utils/permission'
 
 const { LEVEL_META } = cockpitStore
 
@@ -152,8 +153,12 @@ export default {
         this.chartInst = null
       }
     },
-    submit () {
-      cockpitStore.disposeAlarm(this.alarm.id, this.form.action, this.form.handler, this.form.note)
+    async submit () {
+      if (!hasPermission('hydrolink:warn:handle')) {
+        this.$message.warning('当前账号无报警处置权限')
+        return
+      }
+      await cockpitStore.disposeAlarm(this.alarm.id, this.form.action, this.form.handler, this.form.note)
       this.$message({ type: 'success', message: `报警 ${this.alarm.id} 处置完成：${this.form.action}` })
       this.close()
       this.$emit('refresh')

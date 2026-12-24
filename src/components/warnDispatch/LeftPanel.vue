@@ -37,6 +37,7 @@
 import AlertList from './AlertList.vue'
 import OfficerList from './OfficerList.vue'
 import PublisherForm from './PublisherForm.vue'
+import { hasPermission } from '@/utils/permission'
 
 export default {
   name: 'WarnLeftPanel',
@@ -54,11 +55,14 @@ export default {
   },
   computed: {
     tabs() {
-      return [
+      const items = [
         { key: 'alerts', label: `实时告警 (${this.alertCount || this.alerts.length})`, icon: 'el-icon-warning' },
-        { key: 'officers', label: '网格责任人', icon: 'el-icon-user' },
-        { key: 'publisher', label: '预警一键发布', icon: 'el-icon-s-promotion' }
+        { key: 'officers', label: '网格责任人', icon: 'el-icon-user' }
       ]
+      if (hasPermission('hydrolink:warn:publish')) {
+        items.push({ key: 'publisher', label: '预警一键发布', icon: 'el-icon-s-promotion' })
+      }
+      return items
     }
   }
 }

@@ -70,6 +70,7 @@ export function buildPopup (topic, kind) {
     extraHtml = `当前 1 小时雨量最大的 3 个站。最大 ${top[0] ? top[0].rain1h : '-'} mm（${top[0] ? top[0].name : ''}）`
   } else if (topic === 'water' && kind === 'line') {
     const focus = maxBy(hydro, s => s.currentWl - s.warnWl) || hydro[0]
+    if (!focus) return { title, option: null, extraHtml: '暂无水文站监测数据', histRows: [] }
     option = lineOpt(hours, [
       { name: focus.name + ' 水位', data: focus.series24h.wlArr, color: '#096dd9' }
     ], 'm')
@@ -142,6 +143,7 @@ export function buildPopup (topic, kind) {
     }
   } else if (topic === 'device' && kind === 'line') {
     const focus = minBy(hydro, s => s.voltage) || hydro[0]
+    if (!focus) return { title, option: null, extraHtml: '暂无设备监测数据', histRows: [] }
     option = lineOpt(hours, [
       { name: focus.name + ' 电压', data: focus.series24h.voltArr, color: '#10b981' },
       { name: '电流示意', data: focus.series24h.voltArr.map((v, i) => Number((focus.current * (0.85 + (i % 5) * 0.03)).toFixed(2))), color: '#fa8c16' }
